@@ -2,19 +2,35 @@ import { randomUUID } from 'node:crypto';
 import { CloudError, type Owner } from './model';
 import type { CloudStore } from './store';
 import type { KubernetesConnection } from './kubernetes';
+import { firewallRules, firewallSpec } from './firewall-rules';
 import { workspaceAccess } from './workspaces';
 
 export const vmNamespace = 'physical-compute';
-export const vmImage = {
-  name: 'Debian 13',
-  url: 'https://cloud.debian.org/images/cloud/trixie/20261021-2638/debian-13-genericcloud-amd64-20261021-2638.qcow2',
-  sha512:
-    '16e0965312c56feb331049d45d2b1b5778f3f942a33d4300eedbb97527707f2bea87c0006f3e4cc7a25fadbff739c4e235a51fb9bcd1b66fd554f7f8e80ba45c',
-};
+export const vmImages = {
+  'debian-13': {
+    name: 'Debian 13',
+    url: 'https://cloud.debian.org/images/cloud/trixie/20261021-2638/debian-13-genericcloud-amd64-20261021-2638.qcow2',
+    sha512:
+      '16e0965312c56feb331049d45d2b1b5778f3f942a33d4300eedbb97527707f2bea87c0006f3e4cc7a25fadbff739c4e235a51fb9bcd1b66fd554f7f8e80ba45c',
+  },
+  'ubuntu-24.04': {
+    name: 'Ubuntu Server 24.04 LTS',
+    url: 'https://cloud-images.ubuntu.com/releases/noble/release-20261017/ubuntu-24.04-server-cloudimg-amd64.img',
+    sha256: '04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94',
+  },
+} as const;
+export type VmOS = keyof typeof vmImages;
+export const vmImage = vmImages['debian-13'];
+export function vmOS(value: unknown): VmOS {
+  if (value === undefined) return 'debian-13';
+  if (typeof value !== 'string' || !Object.hasOwn(vmImages, value))
+    throw new CloudError(400, 'Choose Debian 13 or Ubuntu Server 24.04 LTS');
+  return value as VmOS;
+}
 export function vmInput(input: any) {
   if (
     !input ||
-    Object.keys(input).some(k => !['name', 'sshPublicKey'].includes(k)) ||
+    Object.keys(input).some(k => !['name', 'sshPublicKey', 'os'].includes(k)) ||
     typeof input.name !== 'string' ||
     !/^[a-z][a-z0-9-]{1,29}$/.test(input.name)
   )
@@ -42,9 +58,14 @@ export function vmInput(input: any) {
     bytes.readUInt32BE(15) !== 32
   )
     throw new CloudError(400, 'Invalid Ed25519 public key');
-  return { name: input.name, sshPublicKey: `ssh-ed25519 ${encoded}` };
+  return {
+    name: input.name,
+    sshPublicKey: `ssh-ed25519 ${encoded}`,
+    os: vmOS(input.os),
+  };
 }
-export function vmObjects(id: string, key: string) {
+export function vmObjects(id: string, key: string, os: VmOS = 'debian-13') {
+  const image = vmImages[vmOS(os)];
   if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error('Invalid VM identity');
   const name = `vm-${id}`;
   const metadata = {
@@ -58,7 +79,7 @@ export function vmObjects(id: string, key: string) {
       kind: 'DataVolume',
       metadata,
       spec: {
-        source: { http: { url: vmImage.url } },
+        source: { http: { url: image.url } },
         pvc: {
           accessModes: ['ReadWriteOnce'],
           storageClassName: 'local-path',
@@ -183,6 +204,9 @@ export class VirtualMachines {
       name text NOT NULL, ssh_public_key text NOT NULL, desired text NOT NULL DEFAULT 'Running',
       phase text NOT NULL DEFAULT 'Queued', message text, created_at timestamptz NOT NULL DEFAULT now(),
       updated_at timestamptz NOT NULL DEFAULT now());
+      ALTER TABLE cloud_virtual_machines ADD COLUMN IF NOT EXISTS os text NOT NULL DEFAULT 'debian-13';
+      ALTER TABLE cloud_virtual_machines ADD COLUMN IF NOT EXISTS firewall jsonb NOT NULL DEFAULT '[]';
+      ALTER TABLE cloud_virtual_machines ADD COLUMN IF NOT EXISTS firewall_phase text NOT NULL DEFAULT 'Default';
       CREATE UNIQUE INDEX IF NOT EXISTS cloud_vm_single_pilot ON cloud_virtual_machines ((true)) WHERE phase <> 'Deleted';`);
   }
   private async row(owner: Owner, id: string) {
@@ -211,6 +235,10 @@ export class VirtualMachines {
       capacity: { maximum: 1, occupied: Boolean(occupied) },
       flavor: { cpu: 1, memoryMiB: 1024, diskGiB: 8 },
       image: vmImage.name,
+      images: Object.entries(vmImages).map(([id, image]) => ({
+        id,
+        name: image.name,
+      })),
       machines: await Promise.all(
         rows.map(async row => {
           const service = await this.host.get(`${paths.service}/vm-${row.id}`);
@@ -218,6 +246,12 @@ export class VirtualMachines {
           return {
             id: row.id,
             name: row.name,
+            firewall: {
+              rules: row.firewall ?? [],
+              phase: row.firewall_phase ?? 'Default',
+            },
+            os: vmOS(row.os),
+            image: vmImages[vmOS(row.os)].name,
             ...(administrator ? { tenantRef: row.tenant_ref } : {}),
             phase: row.phase,
             desired: row.desired,
@@ -230,6 +264,51 @@ export class VirtualMachines {
         }),
       ),
     };
+  }
+  async firewall(owner: Owner, id: string, input: any, apply = false) {
+    await workspaceAccess(this.store.db, owner, 'owner');
+    await this.row(owner, id);
+    if (!input || Object.keys(input).some(k => k !== 'rules'))
+      throw new CloudError(400, 'Supply the machine firewall rules');
+    const rules = firewallRules(input.rules, true);
+    if (rules.some(rule => rule.resourceId !== id))
+      throw new CloudError(400, 'Choose this machine only');
+    const policy = rules.length
+      ? {
+          apiVersion: 'cilium.io/v2',
+          kind: 'CiliumNetworkPolicy',
+          metadata: {
+            name: 'vm-firewall',
+            namespace: vmNamespace,
+            labels: { 'griffin.io/vm-id': id },
+          },
+          specs: rules.map(firewallSpec),
+        }
+      : null;
+    if (apply)
+      await this.store.db.transaction(async trx => {
+        await trx.raw(
+          "SELECT pg_advisory_xact_lock(hashtextextended('vm-pilot',0))",
+        );
+        const row = await this.row(owner, id);
+        if (row.desired === 'Deleted')
+          throw new CloudError(409, 'VM deletion is in progress');
+        await trx('cloud_virtual_machines')
+          .where({ id, tenant_ref: owner.tenantRef })
+          .update({
+            firewall: JSON.stringify(rules),
+            firewall_phase: 'Queued',
+            updated_at: trx.fn.now(),
+          });
+        await trx('cloud_admin_actions').insert({
+          id: randomUUID(),
+          actor_ref: owner.userRef,
+          target_ref: owner.tenantRef,
+          action: 'VirtualMachineFirewallChanged',
+          details: JSON.stringify({ id, rules }),
+        });
+      });
+    return { rules, policy, phase: apply ? 'Queued' : 'Preview' };
   }
   async create(owner: Owner, input: unknown) {
     await workspaceAccess(this.store.db, owner, 'owner');
@@ -252,13 +331,19 @@ export class VirtualMachines {
         tenant_ref: owner.tenantRef,
         name: parsed.name,
         ssh_public_key: parsed.sshPublicKey,
+        os: parsed.os,
       });
       await trx('cloud_admin_actions').insert({
         id: randomUUID(),
         actor_ref: owner.userRef,
         target_ref: owner.tenantRef,
         action: 'VirtualMachineCreated',
-        details: JSON.stringify({ id, name: parsed.name, flavor: 'pilot-1' }),
+        details: JSON.stringify({
+          id,
+          name: parsed.name,
+          os: parsed.os,
+          flavor: 'pilot-1',
+        }),
       });
       return { id, phase: 'Queued' };
     });
@@ -323,6 +408,48 @@ export class VirtualMachines {
       const name = `vm-${row.id}`;
       try {
         let machine = await this.host.get(`${paths.machine}/${name}`);
+        const firewallPath = `/apis/cilium.io/v2/namespaces/${vmNamespace}/ciliumnetworkpolicies/vm-firewall`;
+        const priorFirewall = await this.host.get(firewallPath);
+        if (
+          priorFirewall &&
+          priorFirewall.metadata.labels?.['griffin.io/vm-id'] !== row.id
+        )
+          throw new Error('VM firewall identity mismatch');
+        const rules =
+          row.desired === 'Deleted'
+            ? []
+            : firewallRules(row.firewall ?? [], true);
+        if (rules.some(rule => rule.resourceId !== row.id))
+          throw new Error('VM firewall target mismatch');
+        if (
+          rules.length &&
+          (row.firewall_phase !== 'Ready' || !priorFirewall)
+        ) {
+          const object = {
+            apiVersion: 'cilium.io/v2',
+            kind: 'CiliumNetworkPolicy',
+            metadata: {
+              name: 'vm-firewall',
+              namespace: vmNamespace,
+              labels: { 'griffin.io/vm-id': row.id },
+              ...(priorFirewall
+                ? { resourceVersion: priorFirewall.metadata.resourceVersion }
+                : {}),
+            },
+            specs: rules.map(firewallSpec),
+          };
+          await this.host.call(
+            priorFirewall ? 'PUT' : 'POST',
+            priorFirewall
+              ? firewallPath
+              : firewallPath.slice(0, firewallPath.lastIndexOf('/')),
+            object,
+          );
+        } else if (!rules.length && priorFirewall)
+          await this.host.call('DELETE', firewallPath);
+        await trx('cloud_virtual_machines')
+          .where({ id: row.id })
+          .update({ firewall_phase: rules.length ? 'Ready' : 'Default' });
         if (row.desired === 'Deleted') {
           if (machine) {
             await this.host.call('DELETE', `${paths.machine}/${name}`);
@@ -360,7 +487,7 @@ export class VirtualMachines {
           });
           return;
         }
-        const objects = vmObjects(row.id, row.ssh_public_key);
+        const objects = vmObjects(row.id, row.ssh_public_key, vmOS(row.os));
         objects.machine.spec.runStrategy =
           row.desired === 'Stopped' ? 'Halted' : 'Always';
         for (const kind of ['init', 'disk', 'service', 'machine'] as const) {
@@ -401,7 +528,9 @@ export class VirtualMachines {
             phase,
             message:
               phase === 'Importing disk'
-                ? 'Importing the pinned Debian cloud image'
+                ? `Importing the pinned ${
+                    vmImages[vmOS(row.os)].name
+                  } cloud image`
                 : phase === 'Running'
                 ? 'VM running; SSH may take another minute during first-boot initialization'
                 : null,

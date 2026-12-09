@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "ffbacbfe87063ca85390c22a33881ff2489789b8",
+  "sourceCommit": "9679088ef9390d4678227ea40449a7b45535b517",
   "kind": "Curated reference snapshot; no original Git history or private operator files.",
   "files": [
     {
@@ -28,7 +28,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "e53c7231a5f7b226ad43b6c5718fec9c84834dbc03e162dc87ec24d05fd32c62"
+      "sha256": "937f48521c18d3c9df8b926e07d51ab615d84ea8bf646804ba45b21885f9d684"
     },
     {
       "path": "SETUP.md",
@@ -272,7 +272,7 @@
     },
     {
       "path": "kubernetes/platform/compute/physical/portal-rbac.yaml",
-      "sha256": "5fc2873f3c5485512a611e99b1af8d8a2e17397b4055c095f61293cf5fba2b0d"
+      "sha256": "ac55f0be5b1b31f93972b5a97ba36dabd5e4ed27166153cd5b02b5569559dcda"
     },
     {
       "path": "kubernetes/platform/compute/physical/workspace.yaml",
@@ -512,7 +512,7 @@
     },
     {
       "path": "kubernetes/platform/tenancy/physical/firewall-admission.yaml",
-      "sha256": "e84cdd5eebcdebd8703ee25ae573e007dcf69c03384018516d839c8762bda52d"
+      "sha256": "b7c11e29db3259a3ebe9cffa97e2cfefbdf9fb038fd9fb50d0ae52aea339d73c"
     },
     {
       "path": "kubernetes/platform/tenancy/physical/kustomization.yaml",
@@ -775,12 +775,28 @@
       "sha256": "d329972f798cd8b5c451b2245b5d5d277b4c10b703f97299d73ddf5e172f8e3c"
     },
     {
+      "path": "portal/packages/app/src/cloud/console/DNSOnboarding.test.tsx",
+      "sha256": "36ac4b6b536338228f808cdb919bbc7cc21fead70cf044fb77ba3a6a0c7178ea"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/DNSOnboarding.tsx",
+      "sha256": "d843546bb5c3f74a0b46e8d4105641ed80f0e6d5994ad5511474b290a3290c84"
+    },
+    {
       "path": "portal/packages/app/src/cloud/console/Diagnostics.tsx",
       "sha256": "f0d143397137b1d8f7612ade6590dd9033437876c4e586eaf23a1ec28cd6e17c"
     },
     {
       "path": "portal/packages/app/src/cloud/console/EnvironmentBudgets.tsx",
       "sha256": "3660ee250771a89ca68c8fa7d009fd193091f14c8bce39541fd2997707ea684d"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/FirewallRules.test.tsx",
+      "sha256": "a60744d910fab74e236dfc56f4eea60dea9154a3e1f1d63ff288a0ca2dce2027"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/FirewallRules.tsx",
+      "sha256": "99f840a4c3921d0322ebcb54d27e0165102cd346cbaca335d16c8daf7b32dfe0"
     },
     {
       "path": "portal/packages/app/src/cloud/console/GatewayHealth.tsx",
@@ -792,7 +808,7 @@
     },
     {
       "path": "portal/packages/app/src/cloud/console/Help.tsx",
-      "sha256": "17d64afd9201cdce7a9356827415ac8de3032bc343e2d5e32a05c6852993831b"
+      "sha256": "663458d7b7cd18bb3537b690afc985566f2fbe5ded32d65dbc56e18eca21fee4"
     },
     {
       "path": "portal/packages/app/src/cloud/console/IdentityInventory.tsx",
@@ -812,7 +828,7 @@
     },
     {
       "path": "portal/packages/app/src/cloud/console/Networking.tsx",
-      "sha256": "cce19b50937e07a2549a46499cd597707ed6c041fc072e545e258fbd2d88b3eb"
+      "sha256": "5d71b5f6bdba8e41e19b5b60740825972a608843bcabf8436db4b46bbbc243c6"
     },
     {
       "path": "portal/packages/app/src/cloud/console/OperationProgress.tsx",
@@ -904,11 +920,11 @@
     },
     {
       "path": "portal/packages/app/src/cloud/console/VirtualMachines.test.tsx",
-      "sha256": "da9b6d23c1ae3fff0df45be538e62653d41f4d8bc6670a78abc9f3c9d3f201c2"
+      "sha256": "546d238b59948e61869045a9368b74df569a95f185982fc3c4865875c3ee00c7"
     },
     {
       "path": "portal/packages/app/src/cloud/console/VirtualMachines.tsx",
-      "sha256": "ff841a4f77b752b2d29816d6f946e7c1d77bf95636948a36c66f223f94aaa9cc"
+      "sha256": "c8c4b6e53422717b4ac5204119e589ea3f8c8edb7e2fe838e80b576d2a1e490e"
     },
     {
       "path": "portal/packages/app/src/cloud/console/WorkspaceTeam.tsx",
@@ -1031,6 +1047,10 @@
       "sha256": "fae27ae48b94217fb00b07290959a35c5497934246364d8182e674c649e18d7b"
     },
     {
+      "path": "portal/packages/backend/src/cloud/firewall-rules.ts",
+      "sha256": "8462036ee09d5310d5c52a42a136460e6a384c5a7e6967228d6f3fbbcd172145"
+    },
+    {
       "path": "portal/packages/backend/src/cloud/gateway.ts",
       "sha256": "5e9ff72e8bb42ce47f2d31329b64cd57501c0bff44594f9ff08290928d1b432e"
     },
@@ -1048,7 +1068,7 @@
     },
     {
       "path": "portal/packages/backend/src/cloud/index.ts",
-      "sha256": "a5e0ec5eaec5ca982c72ad2ec35f6f3e4e439cc855371904c54ff7510056d94e"
+      "sha256": "01091c1bfc265eaae2cd0927feabe57b93dfe96a26acb8381067dac4d15e03d5"
     },
     {
       "path": "portal/packages/backend/src/cloud/inventory.ts",
@@ -1072,7 +1092,7 @@
     },
     {
       "path": "portal/packages/backend/src/cloud/network-controls.ts",
-      "sha256": "c504b98769112007123a0eacc541a6f1f900db9a89e18a0a2b63488354264eba"
+      "sha256": "05e238b306ee7f34431451d17adc4ed30193993ae05a548050ecc11c5352690e"
     },
     {
       "path": "portal/packages/backend/src/cloud/operational-health.ts",
@@ -1148,7 +1168,7 @@
     },
     {
       "path": "portal/packages/backend/src/cloud/virtual-machines.ts",
-      "sha256": "96daba701cad96161b21f7da1f8584c65d1d3cb5600e597ead06cac6ce3c92f4"
+      "sha256": "b943ab000074de7430bf3aacc4b2244385f4e447be016db63554a45e614310e5"
     },
     {
       "path": "portal/packages/backend/src/cloud/worker.ts",
@@ -1209,6 +1229,10 @@
     {
       "path": "portal/tests/cloud-diagnostics.test.mjs",
       "sha256": "ec76d6937a48f851996f41270d07b72924b26cf166c450aabedacfd4cec4a477"
+    },
+    {
+      "path": "portal/tests/cloud-firewall-rules.test.mjs",
+      "sha256": "5942668df1555b92c79662c90077bdeb0905a39ac86932f39ca730aa791197b4"
     },
     {
       "path": "portal/tests/cloud-gateway.test.mjs",
@@ -1300,7 +1324,7 @@
     },
     {
       "path": "portal/tests/cloud-virtual-machines.test.mjs",
-      "sha256": "0f42b86654069623028b925b6fdc5474e956d313c9e62a617cad2b1fb6319f2a"
+      "sha256": "519872f5adbcb53d562d4ea68da334d4029fc391cc390044f88364da527b823b"
     },
     {
       "path": "portal/tests/cloud-worker.test.mjs",

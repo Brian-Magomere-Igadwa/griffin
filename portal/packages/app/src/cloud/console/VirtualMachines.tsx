@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 import { CloudApi } from './types';
 import { usePoll } from './api';
+import { VMFirewall, type FirewallRule } from './FirewallRules';
 import { Badge, Button, Empty, Notice, Panel } from './ui';
 type Machine = {
   id: string;
   name: string;
   tenantRef?: string;
+  os?: string;
+  image?: string;
+  firewall?: { rules: FirewallRule[]; phase: string };
   phase: string;
   desired: string;
   message: string | null;
@@ -13,6 +17,7 @@ type Machine = {
 };
 type State = {
   available: boolean;
+  images?: { id: string; name: string }[];
   capacity?: { maximum: number; occupied: boolean };
   machines: Machine[];
 };
@@ -41,6 +46,7 @@ export function VirtualMachines({
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState(''),
     [key, setKey] = useState(''),
+    [os, setOS] = useState('debian-13'),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [confirm, setConfirm] = useState<string | null>(null);
@@ -175,7 +181,9 @@ export function VirtualMachines({
           </div>
           <div>
             <dt>Operating system</dt>
-            <dd>Debian 13</dd>
+            <dd>
+              {state.data?.images?.map(i => i.name).join(' or ') ?? 'Debian 13'}
+            </dd>
           </div>
         </dl>
         <small className="hc-muted">
@@ -270,7 +278,9 @@ export function VirtualMachines({
                 <Panel
                   key={vm.id}
                   title={vm.name}
-                  subtitle="Debian 13 · persistent Linux machine"
+                  subtitle={`${
+                    vm.image ?? 'Debian 13'
+                  } · persistent Linux machine`}
                   className="hc-machine-card"
                   action={<Badge value={vm.phase} />}
                 >
@@ -347,6 +357,12 @@ export function VirtualMachines({
                   action={<Badge value={vm.phase} />}
                 >
                   <div className="hc-pad hc-stack hc-machine-access">
+                    <VMFirewall
+                      api={api}
+                      vm={{ ...vm, kind: 'vm' }}
+                      owner={owner}
+                      refresh={state.refresh}
+                    />
                     {vm.ssh && owner ? (
                       <pre
                         className="hc-terminal"
@@ -394,6 +410,7 @@ export function VirtualMachines({
                       await submit('/virtual-machines', {
                         name,
                         sshPublicKey: key,
+                        os,
                       })
                     ) {
                       setName('');
@@ -416,6 +433,25 @@ export function VirtualMachines({
                       onChange={e => setName(e.target.value)}
                       placeholder="my-dev-machine"
                     />
+                  </div>
+                  <div className="hc-field">
+                    <label htmlFor={`${prefix}-os`}>Operating system</label>
+                    <select
+                      id={`${prefix}-os`}
+                      value={os}
+                      onChange={e => setOS(e.target.value)}
+                      disabled={busy}
+                    >
+                      {(
+                        state.data?.images ?? [
+                          { id: 'debian-13', name: 'Debian 13' },
+                        ]
+                      ).map(image => (
+                        <option key={image.id} value={image.id}>
+                          {image.name}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div className="hc-field">
                     <label htmlFor={`${prefix}-key`}>SSH public key</label>

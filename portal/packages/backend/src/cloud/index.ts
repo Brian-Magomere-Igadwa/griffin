@@ -317,6 +317,35 @@ export default createBackendPlugin({
             }),
           );
           router.post(
+            '/virtual-machines/:id/firewall/preview',
+            route(async (req, res) => {
+              requireCompute();
+              res.json(
+                await virtualMachines.firewall(
+                  await scope(req, 'owner'),
+                  resourceId(req.params.id),
+                  req.body,
+                ),
+              );
+            }),
+          );
+          router.put(
+            '/virtual-machines/:id/firewall',
+            route(async (req, res) => {
+              requireCompute();
+              res
+                .status(202)
+                .json(
+                  await virtualMachines.firewall(
+                    await scope(req, 'owner'),
+                    resourceId(req.params.id),
+                    req.body,
+                    true,
+                  ),
+                );
+            }),
+          );
+          router.post(
             '/virtual-machines',
             route(async (req, res) => {
               requireCompute();
@@ -464,6 +493,18 @@ export default createBackendPlugin({
                 await networkControls.inventory(
                   await scope(req),
                   resourceId(req.params.id),
+                ),
+              ),
+            ),
+          );
+          router.post(
+            '/environments/:id/network/preview',
+            route(async (req, res) =>
+              res.json(
+                await networkControls.preview(
+                  await scope(req, 'owner'),
+                  resourceId(req.params.id),
+                  req.body,
                 ),
               ),
             ),

@@ -1,9 +1,12 @@
-import { useCallback, useState } from 'react';
+import { DNSOnboarding } from './DNSOnboarding';
+import { useCallback, useEffect, useState } from 'react';
 import { CloudApi, Resource } from './types';
 import { usePoll } from './api';
 import { Badge, Button, Empty, Icon, Notice, Panel } from './ui';
+import { FirewallRules, type FirewallRule } from './FirewallRules';
 import { RemoteAccess } from './RemoteAccess';
 type Settings = {
+  firewalls?: FirewallRule[];
   internet: boolean;
   householdIngress: boolean;
   projects: { namespace: string; peers: string[] }[];
@@ -30,8 +33,13 @@ export function Networking({
     [tab, setTab] = useState('Overview'),
     [draft, setDraft] = useState<Settings | null>(null),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState('');
+    [error, setError] = useState(''),
+    [review, setReview] = useState(false);
   const id = envs.find(e => e.id === chosen)?.id ?? envs[0]?.id;
+  useEffect(() => {
+    setDraft(null);
+    setReview(false);
+  }, [id]);
   const load = useCallback(
       (signal: AbortSignal) =>
         api<State>(`/environments/${id}/network`, { signal }),
@@ -41,7 +49,25 @@ export function Networking({
   const ready = state.data?.environmentId === id,
     settings = draft ?? (ready ? state.data?.settings : null);
   function change(patch: Partial<Settings>) {
+    setReview(false);
     if (settings) setDraft({ ...settings, ...patch });
+  }
+  async function preview() {
+    if (!settings) return;
+    setBusy(true);
+    setError('');
+    try {
+      await api(`/environments/${id}/network/preview`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(settings),
+      });
+      setReview(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Network preview failed');
+    } finally {
+      setBusy(false);
+    }
   }
   async function save() {
     if (!settings) return;
@@ -54,6 +80,7 @@ export function Networking({
         body: JSON.stringify(settings),
       });
       setDraft(null);
+      setReview(false);
       state.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Network update failed');
@@ -67,6 +94,7 @@ export function Networking({
         {[
           'Overview',
           'Application names',
+          'Device setup',
           'Connectivity rules',
           'Remote access',
         ].map(value => (
@@ -80,6 +108,13 @@ export function Networking({
           </button>
         ))}
       </div>
+      {tab === 'Device setup' && (
+        <Panel title="Connect this device">
+          <div className="hc-pad">
+            <DNSOnboarding />
+          </div>
+        </Panel>
+      )}
       {tab === 'Remote access' && (
         <RemoteAccess api={api} resources={resources} owner={owner} />
       )}
@@ -252,6 +287,24 @@ export function Networking({
                       port-forward access remain available.
                     </p>
                   </div>
+                  <h3>Application and service ports</h3>
+                  <FirewallRules
+                    rules={settings.firewalls ?? []}
+                    targets={resources
+                      .filter(
+                        r =>
+                          r.environment_id === id &&
+                          r.phase === 'Ready' &&
+                          (r.kind === 'application' || r.kind === 'service'),
+                      )
+                      .map(r => ({
+                        id: r.id,
+                        name: r.name,
+                        kind: r.kind as 'application' | 'service',
+                      }))}
+                    change={firewalls => change({ firewalls })}
+                    disabled={!owner || busy}
+                  />
                   <h3>Private project namespaces</h3>
                   <p>
                     Isolate a namespace from other workloads in the same
@@ -333,11 +386,27 @@ export function Networking({
                       <Button
                         primary
                         disabled={busy || !ready || !draft}
-                        onClick={save}
+                        onClick={preview}
                       >
-                        Apply network settings
+                        Preview network settings
                       </Button>
                     </div>
+                  )}
+                  {review && (
+                    <Notice>
+                      <p>
+                        Apply the displayed Internet, gateway, project and{' '}
+                        {settings.firewalls?.length ?? 0} port restrictions to
+                        this environment? Revoked restrictions return to
+                        platform defaults.
+                      </p>
+                      <Button primary disabled={busy} onClick={save}>
+                        Apply network settings
+                      </Button>
+                      <Button disabled={busy} onClick={() => setReview(false)}>
+                        Back to editing
+                      </Button>
+                    </Notice>
                   )}
                   <p>
                     Rules take effect after policy reconciliation; existing

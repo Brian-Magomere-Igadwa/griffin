@@ -1,3 +1,4 @@
+import { DNSOnboarding } from './DNSOnboarding';
 import { Button, Icon, IconName, Notice, Panel } from './ui';
 import { View } from './model';
 
@@ -91,41 +92,8 @@ export function DeploymentGuide({ go }: { go: (view: View) => void }) {
         </div>
       </Panel>
       <Panel title="Household DNS & named applications">
-        <div className="hc-help-step">
-          <p>
-            On the household network, set your device's DNS servers to{' '}
-            <strong>192.0.2.10</strong> and <strong>192.0.2.11</strong>. No
-            router change is required. Keep the household CA installed from the
-            first-connection guide. Restore automatic DNS when using another
-            network.
-          </p>
-          <p>
-            On macOS: System Settings → Wi-Fi → Details → DNS. On Windows: your
-            network adapter's DNS settings. Use these two household resolvers
-            together; mixing a public resolver can make private names fail
-            intermittently.
-          </p>
-          <p>
-            Applications get an owned name under{' '}
-            <strong>apps.homelab.infra</strong>. Open a Ready application and
-            choose <strong>Named endpoint</strong>. Names derive from the
-            immutable application ID; another tenant cannot claim them. Named
-            routes serve the application at /, with trusted HTTPS on port 443.
-          </p>
-          <p>
-            The original Open application link continues to work without DNS
-            setup. Your application endpoint is household-accessible, just like
-            its original gateway URL; add application authentication for private
-            content. Databases and other managed services remain private.
-          </p>
-          <details>
-            <summary>Operator DNS troubleshooting</summary>
-            <pre>dig @192.0.2.10 cloud.homelab.infra</pre>
-          </details>
-          <p>
-            The console sign-in origin remains the existing IP/port for now. DNS
-            names do not change your identity or grant extra permissions.
-          </p>
+        <div className="hc-pad">
+          <DNSOnboarding />
         </div>
       </Panel>
       <Panel title="Before deleting anything">

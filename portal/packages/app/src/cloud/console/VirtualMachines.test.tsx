@@ -28,6 +28,10 @@ function fixture(machines = [running], occupied = true) {
     return {
       available: true,
       capacity: { maximum: 1, occupied },
+      images: [
+        { id: 'debian-13', name: 'Debian 13' },
+        { id: 'ubuntu-24.04', name: 'Ubuntu Server 24.04 LTS' },
+      ],
       machines,
     } as T;
   };
@@ -86,6 +90,7 @@ it('opens creation only on request and preserves the existing public-key request
         body: {
           name: 'new-machine',
           sshPublicKey: 'ssh-ed25519 AAAAtest user@device',
+          os: 'debian-13',
         },
       },
     ]),

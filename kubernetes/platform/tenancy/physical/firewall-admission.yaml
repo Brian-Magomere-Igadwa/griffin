@@ -14,9 +14,9 @@ spec:
     - name: portal-identity
       expression: "request.userInfo.username == 'system:serviceaccount:physical-portal:portal-provisioner'"
   validations:
-    - expression: "object.metadata.name == 'workspace-firewall' && object.metadata.namespace.startsWith('tenant-') && !has(object.spec) && has(object.specs) && size(object.specs) <= 7"
+    - expression: "((object.metadata.name == 'workspace-firewall' && object.metadata.namespace.startsWith('tenant-')) || (object.metadata.name == 'vm-firewall' && object.metadata.namespace == 'physical-compute')) && !has(object.spec) && has(object.specs) && size(object.specs) <= 23"
       message: The portal may manage only the bounded workspace firewall.
-    - expression: "object.specs.all(s, has(s.endpointSelector) && has(s.endpointSelector.matchLabels) && s.endpointSelector.matchLabels['k8s:io.cilium.k8s.policy.serviceaccount'] == 'environment-workload' && !has(s.ingress) && !has(s.egress) && !has(s.nodeSelector))"
+    - expression: "object.specs.all(s, has(s.endpointSelector) && has(s.endpointSelector.matchLabels) && ((object.metadata.namespace.startsWith('tenant-') && s.endpointSelector.matchLabels['k8s:io.cilium.k8s.policy.serviceaccount'] == 'environment-workload') || (object.metadata.namespace == 'physical-compute' && 'k8s:griffin.io/vm-id' in s.endpointSelector.matchLabels && s.endpointSelector.matchLabels['k8s:griffin.io/vm-id'].matches('^[a-f0-9-]{36}$'))) && !has(s.ingress) && !has(s.egress) && !has(s.nodeSelector))"
       message: Tenant controls may add deny rules only; they cannot open management or tenant boundaries.
 ---
 apiVersion: admissionregistration.k8s.io/v1

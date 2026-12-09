@@ -40,12 +40,15 @@ flowchart LR
 | Create environments and deploy applications | Tenant Kubernetes APIs, ownership checks, quotas and Git reconciliation |
 | Connect repositories and build private images | Selected-repository GitHub App enrollment, ephemeral runners and project-scoped Harbor access |
 | Add databases, queues, caches and object storage | PostgreSQL, RabbitMQ, Valkey and S3-compatible SeaweedFS |
-| Run a small Linux machine | KubeVirt/CDI, a persistent Debian guest and scoped SSH access |
+| Run a small Linux machine | KubeVirt/CDI, Debian / Ubuntu Server, persistent disks and scoped SSH access |
+| Review and apply port restrictions | Per-resource TCP/UDP/CIDR deny rules, with preview and revocation inside platform boundaries |
 | See resources, activity and usage | Workload diagnostics, topology, CPU/RAM history and simulated billing |
 | Operate the platform in one place | Capacity, identity, Grafana, platform apps, maintenance and encrypted recovery tooling |
 
 Two workspaces and a separate GitHub account have completed the build, private
 push, deployment, update and Pod-recovery journey on the physical deployment.
+Debian/Ubuntu SSH and persistent restarts, plus firewall deny/revoke checks, have
+also passed on the physical cluster.
 
 ## Take a look around
 
@@ -65,7 +68,7 @@ push, deployment, update and Pod-recovery journey on the physical deployment.
 The gallery is captured from the interactive UI preview with fictional data.
 [Download the demo](https://github.com/Brian-Magomere-Igadwa/griffin/raw/refs/heads/main/demo/index.html)
 and open it in your browser: switch themes, explore tenant/admin pages and try
-resource-creation flows. It runs offline and does not provision infrastructure.
+resource-creation flows. It uses sample data and does not connect to the household cluster. You can also download `demo/index.html` and open it offline.
 
 ## Under the hood
 

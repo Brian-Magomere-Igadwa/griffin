@@ -4,6 +4,13 @@ metadata:
   name: portal-vm-pilot
   namespace: physical-compute
 rules:
+  - apiGroups: [cilium.io]
+    resources: [ciliumnetworkpolicies]
+    verbs: [create]
+  - apiGroups: [cilium.io]
+    resources: [ciliumnetworkpolicies]
+    resourceNames: [vm-firewall]
+    verbs: [get, update, delete]
   - apiGroups: [kubevirt.io]
     resources: [virtualmachines]
     verbs: [get, list, create, patch, delete]

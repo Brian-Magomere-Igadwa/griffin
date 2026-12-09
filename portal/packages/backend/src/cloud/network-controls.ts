@@ -1,3 +1,8 @@
+import {
+  firewallRules,
+  firewallSpec,
+  type FirewallRule,
+} from './firewall-rules';
 import { randomUUID } from 'node:crypto';
 import { CloudError, type Owner } from './model';
 import type { CloudStore } from './store';
@@ -5,6 +10,7 @@ import type { KubernetesConnection } from './kubernetes';
 import { workspaceAccess } from './workspaces';
 import { namespaceFor } from './templates';
 export type NetworkSettings = {
+  firewalls?: FirewallRule[];
   internet: boolean;
   householdIngress: boolean;
   projects: { namespace: string; peers: string[] }[];
@@ -18,7 +24,8 @@ export function networkInput(input: any): NetworkSettings {
   if (
     !input ||
     Object.keys(input).some(
-      k => !['internet', 'householdIngress', 'projects'].includes(k),
+      k =>
+        !['internet', 'householdIngress', 'projects', 'firewalls'].includes(k),
     ) ||
     typeof input.internet !== 'boolean' ||
     typeof input.householdIngress !== 'boolean' ||
@@ -47,6 +54,9 @@ export function networkInput(input: any): NetworkSettings {
     seen.add(p.namespace);
   }
   return {
+    ...(input.firewalls === undefined
+      ? {}
+      : { firewalls: firewallRules(input.firewalls) }),
     internet: input.internet,
     householdIngress: input.householdIngress,
     projects: input.projects.map((p: any) => ({
@@ -94,7 +104,13 @@ export function networkPolicy(environment: string, input: NetworkSettings) {
       egressDeny: [{ toEndpoints: [selector] }],
     };
   });
-  if (input.internet && input.householdIngress && !projects.length) return null;
+  if (
+    input.internet &&
+    input.householdIngress &&
+    !projects.length &&
+    !input.firewalls?.length
+  )
+    return null;
   return {
     apiVersion: 'cilium.io/v2',
     kind: 'CiliumNetworkPolicy',
@@ -106,6 +122,7 @@ export function networkPolicy(environment: string, input: NetworkSettings) {
     specs: [
       ...(!input.internet || !input.householdIngress ? [base] : []),
       ...projects,
+      ...(input.firewalls ?? []).map(firewallSpec),
     ],
   };
 }
@@ -150,10 +167,28 @@ export class NetworkControls {
           revision: 0,
         };
   }
-  async change(owner: Owner, id: string, input: any) {
+  async preview(owner: Owner, id: string, input: any) {
     await workspaceAccess(this.store.db, owner, 'owner');
     await this.environment(owner, id);
     const spec = networkInput(input);
+    for (const rule of spec.firewalls ?? []) {
+      const target = await this.store.get(owner, rule.resourceId);
+      if (
+        target.kind !== rule.kind ||
+        target.environment_id !== id ||
+        target.phase !== 'Ready'
+      )
+        throw new CloudError(
+          400,
+          'Firewall targets must be Ready resources in this environment',
+        );
+    }
+    return { settings: spec, policy: networkPolicy(id, spec) };
+  }
+  async change(owner: Owner, id: string, input: any) {
+    await workspaceAccess(this.store.db, owner, 'owner');
+    await this.environment(owner, id);
+    const { settings: spec } = await this.preview(owner, id, input);
     await this.store.db.transaction(async trx => {
       await trx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))', [
         'network:' + id,

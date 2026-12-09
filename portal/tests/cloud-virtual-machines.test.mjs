@@ -63,6 +63,24 @@ test('VM template is fixed to worker KVM, persistent disk and NAT without host o
   assert.equal(init.disable_root, true);
   assert.deepEqual(init.users[0].ssh_authorized_keys, [key]);
 });
+test('OS selection chooses only pinned catalog images and preserves Debian as the migration default', () => {
+  assert.equal(
+    vmInput({ name: 'ubuntu-vm', sshPublicKey: key, os: 'ubuntu-24.04' }).os,
+    'ubuntu-24.04',
+  );
+  assert.equal(
+    vmInput({ name: 'debian-vm', sshPublicKey: key }).os,
+    'debian-13',
+  );
+  for (const os of ['windows', 'https://evil.example/image', null, '__proto__'])
+    assert.throws(() => vmInput({ name: 'bad-os', sshPublicKey: key, os }));
+  const ubuntu = vmObjects(randomUUID(), key, 'ubuntu-24.04');
+  assert.match(
+    ubuntu.disk.spec.source.http.url,
+    /releases\/noble\/release-20261017\/ubuntu-24.04-server-cloudimg-amd64.img$/,
+  );
+  assert.equal(ubuntu.disk.spec.pvc.resources.requests.storage, '8Gi');
+});
 test(
   'real database serializes the global pilot slot and denies foreign lifecycle operations',
   { skip: !process.env.CLOUD_TEST_DATABASE_URL },
@@ -114,6 +132,64 @@ test(
           .filter(x => x.status === 'rejected')
           .every(x => x.reason.status === 409),
       );
+      const { NetworkControls } = await import(
+        '../packages/backend/src/cloud/network-controls.ts'
+      );
+      const networking = new NetworkControls(store, {});
+      await networking.migrate();
+      const envA = randomUUID(),
+        envB = randomUUID(),
+        appA = randomUUID(),
+        appB = randomUUID(),
+        appForeign = randomUUID();
+      for (const [rid, tenant, kind, env] of [
+        [envA, owner.tenantRef, 'environment', null],
+        [envB, owner.tenantRef, 'environment', null],
+        [appA, owner.tenantRef, 'application', envA],
+        [appB, owner.tenantRef, 'application', envB],
+        [appForeign, other.tenantRef, 'application', envA],
+      ])
+        await db('cloud_resources').insert({
+          id: rid,
+          tenant_ref: tenant,
+          kind,
+          name: 'firewall-test',
+          environment_id: env,
+          phase: 'Ready',
+          spec: '{}',
+        });
+      const settings = {
+        internet: true,
+        householdIngress: true,
+        projects: [],
+        firewalls: [
+          {
+            resourceId: appA,
+            kind: 'application',
+            direction: 'inbound',
+            protocol: 'TCP',
+            port: 8080,
+            peer: 'gateway',
+          },
+        ],
+      };
+      await networking.preview(owner, envA, settings);
+      assert.equal(
+        Number((await db('cloud_network_controls').count('* as n').first()).n),
+        0,
+      );
+      for (const [target, status] of [
+        [appB, 400],
+        [appForeign, 404],
+      ])
+        await assert.rejects(
+          () =>
+            networking.preview(owner, envA, {
+              ...settings,
+              firewalls: [{ ...settings.firewalls[0], resourceId: target }],
+            }),
+          e => e.status === status,
+        );
       const id = attempts.find(x => x.status === 'fulfilled').value.id;
       for (const action of ['start', 'stop', 'reboot', 'delete'])
         await assert.rejects(
@@ -121,6 +197,42 @@ test(
             vms.action(other, id, action, { confirm: 'DELETE VM AND DISK' }),
           e => e.status === 404,
         );
+      const rule = {
+        resourceId: id,
+        kind: 'vm',
+        direction: 'inbound',
+        protocol: 'TCP',
+        port: 22,
+        peer: 'any',
+      };
+      await assert.rejects(
+        () => vms.firewall(other, id, { rules: [rule] }, true),
+        e => e.status === 404,
+      );
+      await assert.rejects(
+        () =>
+          vms.firewall(
+            owner,
+            id,
+            { rules: [{ ...rule, resourceId: randomUUID() }] },
+            true,
+          ),
+        e => e.status === 400,
+      );
+      assert.equal(
+        (await vms.firewall(owner, id, { rules: [rule] })).phase,
+        'Preview',
+      );
+      assert.deepEqual(
+        (await db('cloud_virtual_machines').where({ id }).first()).firewall,
+        [],
+      );
+      await vms.firewall(owner, id, { rules: [rule] }, true);
+      assert.deepEqual(
+        (await db('cloud_virtual_machines').where({ id }).first()).firewall,
+        [rule],
+      );
+      await vms.firewall(owner, id, { rules: [] }, true);
       assert.equal(calls, 0);
       assert.equal((await vms.inventory(other)).machines.length, 0);
       await assert.rejects(
