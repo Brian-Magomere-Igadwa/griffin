@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portal
+  namespace: physical-portal
+spec:
+  template:
+    spec:
+      serviceAccountName: portal-provisioner
+      containers:
+        - name: portal
+          args:
+            - node
+            - packages/backend
+            - --config
+            - app-config.yaml
+            - --config
+            - app-config.production.yaml
+            - --config
+            - /etc/homelab-cloud/config/provisioning.yaml
+          volumeMounts:
+            - name: cloud-config
+              mountPath: /etc/homelab-cloud/config
+              readOnly: true
+            - name: cloud-git
+              mountPath: /etc/homelab-cloud/git
+              readOnly: true
+            - name: cloud-kubernetes
+              mountPath: /etc/homelab-cloud/kubernetes
+              readOnly: true
+      volumes:
+        - name: cloud-config
+          configMap:
+            name: portal-provisioning
+        - name: cloud-git
+          secret:
+            secretName: portal-tenant-git
+            defaultMode: 0440
+        - name: cloud-kubernetes
+          projected:
+            defaultMode: 0440
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  expirationSeconds: 3600
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt

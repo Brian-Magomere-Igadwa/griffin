@@ -1,0 +1,35 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: routing-demo
+spec:
+  ingressClassName: traefik
+
+  tls:
+    - hosts:
+        - app1.lab
+        - app2.lab
+      secretName: routing-demo-tls
+
+  rules:
+    - host: app1.lab
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: app1
+                port:
+                  number: 80
+
+    - host: app2.lab
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: app2
+                port:
+                  number: 80

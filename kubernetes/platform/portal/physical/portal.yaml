@@ -1,0 +1,159 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: portal
+spec:
+  selector:
+    app: portal
+  ports:
+    - name: http
+      port: 7007
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portal
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  progressDeadlineSeconds: 900
+  selector:
+    matchLabels:
+      app: portal
+  template:
+    metadata:
+      labels:
+        app: portal
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: portal-registry
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: portal
+          image: &portalImage ghcr.io/example/griffin:replace-with-your-build
+          ports:
+            - name: http
+              containerPort: 7007
+          envFrom:
+            - secretRef:
+                name: portal-runtime
+          env:
+            - name: NODE_EXTRA_CA_CERTS
+              value: /etc/toy-cloud/ca.crt
+            - name: NODE_OPTIONS
+              value: --max-old-space-size=1536
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              memory: 2Gi
+          startupProbe:
+            httpGet:
+              path: /.backstage/health/v1/readiness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 120
+          readinessProbe:
+            httpGet:
+              path: /.backstage/health/v1/readiness
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /.backstage/health/v1/liveness
+              port: http
+            periodSeconds: 20
+          volumeMounts:
+            - name: tenant-runner-oauth
+              mountPath: /etc/homelab-cloud/tenant-runners
+              readOnly: true
+            - name: registry-service
+              mountPath: /etc/homelab-cloud/registry
+              readOnly: true
+            - name: local-ca
+              mountPath: /etc/toy-cloud
+              readOnly: true
+            - name: temporary
+              mountPath: /tmp
+      initContainers:
+        - name: wait-for-database
+          image: *portalImage
+          command: [node, -e]
+          args:
+            - |
+              const net = require('node:net');
+              const deadline = Date.now() + 240000;
+              async function ready() {
+                while (Date.now() < deadline) {
+                  const ok = await new Promise(resolve => {
+                    const socket = net.connect({host: 'portal-postgres.physical-portal.svc.cluster.local', port: 5432});
+                    let settled = false;
+                    const finish = value => { if (settled) return; settled = true; socket.destroy(); resolve(value); };
+                    socket.setTimeout(2000);
+                    socket.once('connect', () => finish(true));
+                    socket.once('error', () => finish(false));
+                    socket.once('timeout', () => finish(false));
+                  });
+                  if (ok) process.exit(0);
+                  await new Promise(resolve => setTimeout(resolve, 2000));
+                }
+                console.error('Database DNS/TCP readiness did not recover within four minutes');
+                process.exit(1);
+              }
+              ready().catch(() => process.exit(1));
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { cpu: 100m, memory: 128Mi }
+      volumes:
+        - name: tenant-runner-oauth
+          secret:
+            secretName: tenant-runner-oauth
+            optional: true
+            defaultMode: 0440
+        - name: registry-service
+          secret:
+            secretName: portal-harbor-service
+        - name: local-ca
+          configMap:
+            name: portal-local-ca
+        - name: temporary
+          emptyDir:
+            sizeLimit: 256Mi
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: portal
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: portal
+                port:
+                  number: 7007

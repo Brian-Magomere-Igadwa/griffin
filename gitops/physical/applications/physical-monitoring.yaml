@@ -1,0 +1,196 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: physical-monitoring
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    targetRevision: 92.13.1
+    helm:
+      releaseName: griffin
+      valuesObject:
+        cleanPrometheusOperatorObjectNames: true
+        nodeExporter: { enabled: true }
+        kubeEtcd: { enabled: false }
+        kubeControllerManager: { enabled: false }
+        kubeScheduler: { enabled: false }
+        kubeProxy: { enabled: false }
+        defaultRules:
+          rules:
+            {
+              etcd: false,
+              kubeControllerManager: false,
+              kubeSchedulerAlerting: false,
+              kubeSchedulerRecording: false,
+              kubeProxy: false,
+            }
+        kubelet:
+          serviceMonitor:
+            insecureSkipVerify: false
+            cAdvisorMetricRelabelings:
+              - {
+                  action: drop,
+                  sourceLabels: [__name__],
+                  regex: "container_(network_tcp_usage_total|network_udp_usage_total|tasks_state|cpu_load_average_10s)",
+                }
+        prometheusOperator:
+          admissionWebhooks:
+            patch: { ttlSecondsAfterFinished: 3600 }
+          resources:
+            requests: { cpu: 20m, memory: 64Mi }
+            limits: { memory: 256Mi }
+        prometheus:
+          prometheusSpec:
+            retention: 3d
+            retentionSize: 4GB
+            scrapeInterval: 30s
+            evaluationInterval: 30s
+            resources:
+              requests: { cpu: 100m, memory: 256Mi }
+              limits: { cpu: "1", memory: 1536Mi }
+            storageSpec:
+              volumeClaimTemplate:
+                spec:
+                  storageClassName: local-path
+                  accessModes: [ReadWriteOnce]
+                  resources:
+                    requests: { storage: 5Gi }
+        alertmanager:
+          config:
+            global: { resolve_timeout: 5m }
+            route:
+              {
+                receiver: console-only,
+                routes: [],
+                group_by: [alertname, namespace],
+                group_wait: 30s,
+                group_interval: 5m,
+                repeat_interval: 12h,
+              }
+            receivers: [{ name: console-only }]
+          alertmanagerSpec:
+            resources:
+              requests: { cpu: 10m, memory: 32Mi }
+              limits: { memory: 128Mi }
+            storage:
+              volumeClaimTemplate:
+                spec:
+                  storageClassName: local-path
+                  accessModes: [ReadWriteOnce]
+                  resources:
+                    requests: { storage: 1Gi }
+        kube-state-metrics:
+          resources:
+            requests: { cpu: 20m, memory: 64Mi }
+            limits: { memory: 256Mi }
+        prometheus-node-exporter:
+          namespaceOverride: physical-node-metrics
+          prometheus:
+            monitor: { namespace: physical-monitoring }
+          hostNetwork: false
+          hostPID: false
+          hostIPC: false
+          securityContext:
+            fsGroup: 65534
+            runAsGroup: 65534
+            runAsUser: 65534
+            runAsNonRoot: true
+            seccompProfile: { type: RuntimeDefault }
+          containerSecurityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          serviceAccount:
+            automountServiceAccountToken: false
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }
+        grafana:
+          serviceMonitor: { path: /grafana/metrics }
+          admin:
+            {
+              existingSecret: grafana-admin,
+              userKey: admin-user,
+              passwordKey: admin-password,
+            }
+          envValueFrom:
+            GF_SECURITY_SECRET_KEY:
+              secretKeyRef: { name: grafana-admin, key: secret-key }
+          resources:
+            requests: { cpu: 20m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          persistence:
+            { enabled: true, storageClassName: local-path, size: 1Gi }
+          initChownData: { enabled: false }
+          grafana.ini:
+            server:
+              root_url: https://192.0.2.10:30443/grafana/
+              serve_from_sub_path: true
+            security:
+              {
+                cookie_secure: true,
+                cookie_samesite: lax,
+                disable_gravatar: true,
+              }
+            users: { allow_sign_up: false, allow_org_create: false }
+            auth.anonymous: { enabled: false }
+            analytics:
+              {
+                reporting_enabled: false,
+                check_for_updates: false,
+                check_for_plugin_updates: false,
+              }
+          additionalDataSources:
+            - name: Platform logs
+              uid: griffin-loki
+              type: loki
+              access: proxy
+              url: http://loki.physical-observability.svc:3100
+              editable: false
+          sidecar:
+            resources:
+              requests: { cpu: 10m, memory: 32Mi }
+              limits: { memory: 128Mi }
+  destination:
+    { server: https://kubernetes.default.svc, namespace: physical-monitoring }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: physical-monitoring-access
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:Brian-Magomere-Igadwa/griffin.git
+    targetRevision: main
+    path: kubernetes/platform/monitoring/physical
+  destination:
+    { server: https://kubernetes.default.svc, namespace: physical-monitoring }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: physical-node-metrics
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:Brian-Magomere-Igadwa/griffin.git
+    targetRevision: main
+    path: kubernetes/platform/monitoring/host
+  destination:
+    { server: https://kubernetes.default.svc, namespace: physical-node-metrics }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

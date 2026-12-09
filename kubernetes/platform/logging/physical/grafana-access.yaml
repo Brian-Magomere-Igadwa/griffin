@@ -1,0 +1,15 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: grafana-log-query
+spec:
+  podSelector:
+    matchLabels: {app: loki}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: physical-monitoring}
+          podSelector:
+            matchLabels: {app.kubernetes.io/name: grafana}
+      ports: [{protocol: TCP, port: 3100}]

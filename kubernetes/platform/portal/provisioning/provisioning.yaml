@@ -1,0 +1,18 @@
+cloud:
+  enabled: true
+  compute:
+    enabled: true
+  runners:
+    enabled: true
+  desiredStateRepository: git@github.com:example/griffin-tenants.git
+  publicCaFile: /etc/toy-cloud/ca.crt
+  # Existing akadmin's immutable portal identity; client signup grants no admin access.
+  administratorUserRefs:
+    - user:default/u-0000000000000000000000000000000000000000
+  billing:
+    rateCard:
+      version: demo-2026-10-v1
+      currency: DEMO credits
+      cpu: {unit: core-hour, nanoCredits: '100000000'}
+      memory: {unit: GiB-hour, nanoCredits: '10000000'}
+      storage: {unit: allocated-GiB-hour, nanoCredits: '1000000'}

@@ -1,0 +1,75 @@
+name: Build a compiled Griffin product
+on:
+  workflow_dispatch:
+    inputs:
+      runner_label:
+        description: Exact runner label from your Griffin workspace
+        required: true
+permissions: { contents: read }
+jobs:
+  publish:
+    runs-on: ${{ inputs.runner_label }}
+    timeout-minutes: 10
+    env:
+      REGISTRY: runner-registry.physical-registry.svc:8443
+      PROJECT: ${{ vars.GRIFFIN_REGISTRY_PROJECT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache: false
+      - name: Compile the application
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/product"
+          cd go-service
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w -X main.build=$GITHUB_SHA" -o "$RUNNER_TEMP/product/server" .
+      - name: Install the pinned daemonless image tool
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/crane"
+          cd "$RUNNER_TEMP/crane"
+          release=https://github.com/google/go-containerregistry/releases/download/v0.22.1
+          archive=go-containerregistry_Linux_x86_64.tar.gz
+          curl -4 --fail --silent --show-error --location "$release/$archive" -o "$archive"
+          curl -4 --fail --silent --show-error --location "$release/checksums.txt" -o checksums.txt
+          grep " $archive$" checksums.txt | sha256sum --check -
+          tar -xzf "$archive" crane
+          echo "$RUNNER_TEMP/crane" >> "$GITHUB_PATH"
+      - name: Verify TLS and restricted registry access
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat /etc/ssl/certs/ca-certificates.crt .griffin/root-ca.crt > "$RUNNER_TEMP/griffin-ca.crt"
+          echo "SSL_CERT_FILE=$RUNNER_TEMP/griffin-ca.crt" >> "$GITHUB_ENV"
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/registry-auth" >> "$GITHUB_ENV"
+          test "$(curl --cacert .griffin/root-ca.crt --silent --output /dev/null --write-out '%{http_code}' "https://$REGISTRY/api/v2.0/systeminfo")" = 403
+          test "$(curl --cacert .griffin/root-ca.crt --silent --output /dev/null --write-out '%{http_code}' "https://$REGISTRY/v2/")" = 401
+      - name: Publish the compiled product without Docker privileges
+        env:
+          REGISTRY_USER: ${{ secrets.GRIFFIN_REGISTRY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.GRIFFIN_REGISTRY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$PROJECT" && test -n "$REGISTRY_USER" && test -n "$REGISTRY_PASSWORD"
+          printf '%s' "$REGISTRY_PASSWORD" | crane auth login "$REGISTRY" --username "$REGISTRY_USER" --password-stdin
+          tar -C "$RUNNER_TEMP/product" -cf "$RUNNER_TEMP/product.tar" server
+          target="$REGISTRY/$PROJECT/ci-go:$GITHUB_SHA"
+          crane append --new_layer "$RUNNER_TEMP/product.tar" --new_tag "$target" --platform linux/amd64
+          crane mutate "$target" --entrypoint /server --user 65532:65532 --exposed-ports 8080/tcp --tag "$target"
+          digest="$(crane digest "$target")"
+          printf 'registry.homelab.infra/%s/ci-go@%s\n' "$PROJECT" "$digest" > image-ref.txt
+          echo 'Compiled product published; deploy the immutable reference on port 8080.'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: griffin-image-reference
+          path: image-ref.txt
+          retention-days: 3
+      - name: Remove local registry credentials
+        if: always()
+        shell: bash
+        run: rm -rf "$RUNNER_TEMP/registry-auth"

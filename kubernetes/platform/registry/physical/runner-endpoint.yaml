@@ -1,0 +1,153 @@
+# Runner-only TLS endpoint. Only OCI registry and token routes are exposed.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: runner-registry
+spec:
+  secretName: runner-registry-tls
+  duration: 2160h
+  renewBefore: 720h
+  privateKey: { algorithm: RSA, size: 2048, rotationPolicy: Always }
+  issuerRef: { name: homelab-local-ca, kind: ClusterIssuer }
+  dnsNames: [runner-registry.physical-registry.svc]
+  usages: [digital signature, key encipherment, server auth]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: runner-registry-proxy
+data:
+  nginx.conf: |
+    pid /tmp/nginx.pid;
+    error_log /dev/stderr warn;
+    events { worker_connections 256; }
+    http {
+      access_log off;
+      client_body_temp_path /tmp/client;
+      proxy_temp_path /tmp/proxy;
+      fastcgi_temp_path /tmp/fastcgi;
+      uwsgi_temp_path /tmp/uwsgi;
+      scgi_temp_path /tmp/scgi;
+      map $upstream_http_www_authenticate $runner_auth {
+        default $upstream_http_www_authenticate;
+        "~^Bearer realm=\"https://registry\.homelab\.infra/service/token\"(?<realm_tail>.*)$" 'Bearer realm="https://runner-registry.physical-registry.svc:8443/service/token"$realm_tail';
+      }
+      server {
+        listen 8443 ssl;
+        server_name runner-registry.physical-registry.svc;
+        ssl_certificate /tls/tls.crt;
+        ssl_certificate_key /tls/tls.key;
+        ssl_protocols TLSv1.2 TLSv1.3;
+        client_max_body_size 256m;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_http_version 1.1;
+        proxy_set_header Host registry.homelab.infra;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_redirect https://registry.homelab.infra/ https://runner-registry.physical-registry.svc:8443/;
+        location /v2/ {
+          proxy_pass http://harbor-core:80;
+          proxy_hide_header WWW-Authenticate;
+          add_header WWW-Authenticate $runner_auth always;
+        }
+        location = /ci/artifacts {
+          client_max_body_size 8m;
+          proxy_pass http://portal.physical-portal.svc:7007/api/cloud/ci/artifacts;
+        }
+        location = /service/token { proxy_pass http://harbor-core:80; }
+        location = /healthz { return 200 'ok'; }
+        location / { return 403; }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: runner-registry-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: runner-registry-proxy }
+  template:
+    metadata:
+      annotations: { homelab-cloud/config-revision: ci-artifacts-v1 }
+      labels: { app: runner-registry-proxy }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: proxy
+          image: nginx:1.28-alpine@sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236
+          # Reload mounted certificate/config updates before the old leaf expires.
+          command: [/bin/sh, -ec]
+          args:
+            - |
+              (while sleep 3600; do nginx -c /etc/griffin/nginx.conf -s reload; done) &
+              exec nginx -c /etc/griffin/nginx.conf -g 'daemon off;'
+          ports: [{ name: https, containerPort: 8443 }]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { cpu: 250m, memory: 96Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: https, scheme: HTTPS }
+          volumeMounts:
+            - { name: config, mountPath: /etc/griffin, readOnly: true }
+            - { name: tls, mountPath: /tls, readOnly: true }
+            - { name: temporary, mountPath: /tmp }
+      volumes:
+        - name: config
+          configMap: { name: runner-registry-proxy }
+        - name: tls
+          secret: { secretName: runner-registry-tls, defaultMode: 0440 }
+        - name: temporary
+          emptyDir: { sizeLimit: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: runner-registry
+spec:
+  selector: { app: runner-registry-proxy }
+  ports: [{ name: https, port: 8443, targetPort: https }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: runner-registry-proxy
+spec:
+  podSelector:
+    matchLabels: { app: runner-registry-proxy }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: physical-tenant-runners }
+          podSelector:
+            matchLabels: { homelab-cloud/runner-job: 'true' }
+      ports: [{ protocol: TCP, port: 8443 }]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: physical-portal }
+          podSelector:
+            matchLabels: { app: portal }
+      ports: [{ protocol: TCP, port: 7007 }]
+    - to:
+        - podSelector:
+            matchLabels: { app: harbor, component: core }
+      ports: [{ protocol: TCP, port: 8080 }]
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports: [{ protocol: UDP, port: 53 }, { protocol: TCP, port: 53 }]

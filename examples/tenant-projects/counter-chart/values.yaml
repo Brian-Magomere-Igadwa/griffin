@@ -1,0 +1,2 @@
+webImage: python:3.13.17-alpine3.24
+cacheImage: valkey/valkey:9.1.2-alpine

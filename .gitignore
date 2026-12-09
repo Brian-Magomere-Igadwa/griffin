@@ -1,0 +1,91 @@
+# VirtualBox / Local state
+.vagrant/
+WorkPlan.md
+
+
+# macOS
+.DS_Store
+.DS_Store?
+.AppleDouble
+.LSOverride
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Local secrets
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cer
+
+# Kubernetes credentials / local access
+kubeconfig
+kubeconfig.*
+*.kubeconfig
+
+# Talos generated secrets and local client configuration
+talosconfig
+**/talosconfig
+**/secrets.yaml
+
+# Generated Talos machine configs
+# Store sanitized templates/patches in Git instead of generated configs containing secrets.
+**/controlplane.yaml
+**/worker.yaml
+
+# SOPS / age local private keys
+age.key
+keys.txt
+.sops-local/
+
+# Terraform, if introduced later
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+
+# Helm / temporary generated files
+charts/*.tgz
+tmp/
+.temp/
+
+# Logs
+*.log
+logs/
+
+# Local backups / snapshots
+backups/
+snapshots/
+*.snapshot
+
+# Virtual machine artifacts
+*.vdi
+*.vmdk
+*.ova
+*.ovf
+*.iso
+
+# Local tool state
+.cache/
+.local/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local Talos generated config / PKI
+.talos-generated/
+curious_questrions.md
+
+# Local PKI material
+.pki/

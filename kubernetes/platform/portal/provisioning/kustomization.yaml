@@ -1,0 +1,12 @@
+# Opt-in overlay. Base portal remains unchanged until the private repo and keys exist.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../physical
+configMapGenerator:
+  - name: portal-provisioning
+    namespace: physical-portal
+    files:
+      - provisioning.yaml
+patches:
+  - path: enable.yaml

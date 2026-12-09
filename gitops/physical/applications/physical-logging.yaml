@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: physical-logging
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:Brian-Magomere-Igadwa/griffin.git
+    targetRevision: main
+    path: kubernetes/platform/logging/physical
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: physical-observability
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions: [CreateNamespace=true]

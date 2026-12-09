@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hello
+  namespace: argocd
+  annotations:
+    homelab-cloud/managed-by-root: "true"
+spec:
+  project: default
+
+  source:
+    repoURL: git@github.com:Brian-Magomere-Igadwa/griffin.git
+    targetRevision: main
+    path: kubernetes/platform/hello/overlays/physical
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

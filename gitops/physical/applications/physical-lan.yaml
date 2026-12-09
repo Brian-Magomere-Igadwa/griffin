@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: physical-lan
+  namespace: argocd
+  annotations:
+    homelab-cloud/managed-by-root: "true"
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:Brian-Magomere-Igadwa/griffin.git
+    targetRevision: main
+    path: kubernetes/platform/lan
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: physical-authentik
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

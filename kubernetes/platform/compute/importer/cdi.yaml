@@ -1,0 +1,18 @@
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: CDI
+metadata:
+  name: cdi
+spec:
+  imagePullPolicy: IfNotPresent
+  infra:
+    nodeSelector:
+      kubernetes.io/hostname: control-plane-1
+  workload:
+    nodeSelector:
+      kubernetes.io/hostname: worker-node-1
+  config:
+    scratchSpaceStorageClass: griffin-vm-scratch
+    featureGates: [HonorWaitForFirstConsumer]
+    podResourceRequirements:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { cpu: "1", memory: 512Mi }

@@ -1,0 +1,37 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: griffin-vm-pilot
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    namespaceSelector:
+      matchLabels: { griffin.io/purpose: managed-vm-pilot }
+    resourceRules:
+      - apiGroups: [kubevirt.io]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [virtualmachines]
+  validations:
+    - expression: "object.metadata.name.matches('^vm-[a-f0-9-]{36}$') && has(object.spec.template)"
+      message: Only platform-created VM identities are supported.
+    - expression: "object.spec.template.spec.nodeSelector['kubernetes.io/hostname'] == 'worker-node-1'"
+      message: The pilot must run on the worker.
+    - expression: "object.spec.template.spec.domain.cpu.cores == 1 && (!has(object.spec.template.spec.domain.cpu.sockets) || object.spec.template.spec.domain.cpu.sockets == 1) && (!has(object.spec.template.spec.domain.cpu.threads) || object.spec.template.spec.domain.cpu.threads == 1) && object.spec.template.spec.domain.memory.guest == '1Gi'"
+      message: Only the bounded one-core, one-GiB pilot flavor is supported.
+    - expression: "object.spec.template.spec.networks.size() == 1 && has(object.spec.template.spec.networks[0].pod) && object.spec.template.spec.domain.devices.interfaces.size() == 1 && has(object.spec.template.spec.domain.devices.interfaces[0].masquerade)"
+      message: Only the isolated Pod NAT network is supported.
+    - expression: "!has(object.spec.template.spec.domain.devices.hostDevices) && !has(object.spec.template.spec.domain.devices.gpus) && !has(object.spec.template.spec.domain.devices.filesystems)"
+      message: Host devices, GPUs and shared host filesystems are not permitted.
+    - expression: "object.spec.template.spec.volumes.size() == 2 && object.spec.template.spec.volumes.all(v, (has(v.dataVolume) && v.dataVolume.name == object.metadata.name) || (has(v.persistentVolumeClaim) && v.persistentVolumeClaim.claimName == object.metadata.name) || (has(v.cloudInitNoCloud) && has(v.cloudInitNoCloud.secretRef) && v.cloudInitNoCloud.secretRef.name == object.metadata.name + '-init'))"
+      message: Only the owned persistent boot disk and cloud-init Secret are permitted.
+    - expression: "object.spec.template.spec.domain.resources.requests.cpu == '1' && object.spec.template.spec.domain.resources.requests.memory == '1Gi' && object.spec.template.spec.domain.resources.limits.cpu == '1' && object.spec.template.spec.domain.resources.limits.memory == '1536Mi'"
+      message: VM requests and limits must match the reserved pilot allocation.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: griffin-vm-pilot
+spec:
+  policyName: griffin-vm-pilot
+  validationActions: [Deny]

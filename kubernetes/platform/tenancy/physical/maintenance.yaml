@@ -1,0 +1,82 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: physical-maintenance
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: { name: maintenance-budget, namespace: physical-maintenance }
+spec:
+  hard: { pods: "2", requests.cpu: "100m", requests.memory: "128Mi", limits.cpu: "200m", limits.memory: "256Mi", count/jobs.batch: "25" }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: deny-all, namespace: physical-maintenance }
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata: { name: talos-api-only, namespace: physical-maintenance }
+spec:
+  endpointSelector: {}
+  egress:
+    - toEntities: [host, remote-node]
+      toPorts:
+        - ports: [{ port: "50000", protocol: TCP }]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: portal-maintenance, namespace: physical-maintenance }
+rules:
+  - apiGroups: [batch]
+    resources: [jobs]
+    verbs: [create, get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: portal-maintenance, namespace: physical-maintenance }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: portal-maintenance }
+subjects:
+  - { kind: ServiceAccount, name: portal-provisioner, namespace: physical-portal }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata: { name: portal-maintenance-job }
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [batch]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [jobs]
+  matchConditions:
+    - name: portal-identity
+      expression: "request.userInfo.username == 'system:serviceaccount:physical-portal:portal-provisioner'"
+  variables:
+    - name: p
+      expression: object.spec.template.spec
+    - name: c
+      expression: variables.p.containers[0]
+  validations:
+    - expression: "object.metadata.namespace == 'physical-maintenance' && object.metadata.name.matches('^reboot-[a-f0-9-]{36}$') && object.spec.backoffLimit == 0 && object.spec.activeDeadlineSeconds == 120 && object.spec.ttlSecondsAfterFinished == 86400 && (!has(object.spec.parallelism) || object.spec.parallelism == 1) && (!has(object.spec.completions) || object.spec.completions == 1)"
+      message: Only a bounded one-shot maintenance Job is permitted.
+    - expression: "size(variables.p.containers) == 1 && (!has(variables.p.initContainers) || size(variables.p.initContainers) == 0) && variables.p.restartPolicy == 'Never' && has(variables.p.automountServiceAccountToken) && variables.p.automountServiceAccountToken == false && (!has(variables.p.serviceAccountName) || variables.p.serviceAccountName == 'default') && (!has(variables.p.hostNetwork) || !variables.p.hostNetwork) && (!has(variables.p.hostPID) || !variables.p.hostPID) && (!has(variables.p.hostIPC) || !variables.p.hostIPC) && variables.p.nodeSelector == {'kubernetes.io/hostname':'control-plane-1'} && (!has(variables.p.nodeName) || variables.p.nodeName == '')"
+      message: Maintenance uses one restricted container on the control plane, without host namespaces or a Kubernetes token.
+    - expression: "variables.c.image == 'ghcr.io/siderolabs/talosctl@sha256:d9dfbf5882f4dc4aa8d82749255194411cc4c064cc11c868fed001dd84747dc4' && variables.c.command == ['/talosctl'] && size(variables.c.args) == 8 && variables.c.args[0] == '--talosconfig' && variables.c.args[1] == '/etc/talos/config' && variables.c.args[2] == '--endpoints' && variables.c.args[3] == '192.0.2.10' && variables.c.args[4] == '--nodes' && variables.c.args[5] in ['192.0.2.10','192.0.2.11'] && variables.c.args[6] == 'reboot' && variables.c.args[7] == '--wait=false' && (!has(variables.c.env) || size(variables.c.env) == 0) && (!has(variables.c.envFrom) || size(variables.c.envFrom) == 0) && !has(variables.c.lifecycle)"
+      message: Only the pinned Talos CLI and exact graceful-reboot arguments may use this identity.
+    - expression: "size(variables.p.volumes) == 1 && variables.p.volumes[0].name == 'identity' && has(variables.p.volumes[0].secret) && variables.p.volumes[0].secret.secretName == 'talos-maintenance' && size(variables.c.volumeMounts) == 1 && variables.c.volumeMounts[0].name == 'identity' && variables.c.volumeMounts[0].mountPath == '/etc/talos' && variables.c.volumeMounts[0].readOnly && !has(variables.c.volumeMounts[0].subPath) && !has(variables.c.volumeMounts[0].subPathExpr)"
+      message: Only the fixed private maintenance identity may be mounted read-only.
+    - expression: "variables.p.securityContext.runAsNonRoot && variables.p.securityContext.runAsUser == 1000 && variables.p.securityContext.runAsGroup == 1000 && variables.p.securityContext.fsGroup == 1000 && variables.p.securityContext.seccompProfile.type == 'RuntimeDefault' && variables.c.securityContext.allowPrivilegeEscalation == false && variables.c.securityContext.readOnlyRootFilesystem && variables.c.securityContext.capabilities.drop == ['ALL'] && (!has(variables.c.securityContext.privileged) || !variables.c.securityContext.privileged) && (!has(variables.c.securityContext.capabilities.add) || size(variables.c.securityContext.capabilities.add) == 0)"
+      message: The maintenance container must retain its fixed non-root, read-only security profile.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: portal-maintenance-job }
+spec:
+  policyName: portal-maintenance-job
+  validationActions: [Deny]

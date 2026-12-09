@@ -1,0 +1,143 @@
+version: 1
+metadata:
+  name: Homelab Cloud client enrollment
+entries:
+  - model: authentik_core.application
+    identifiers:
+      slug: toy-cloud-portal
+    attrs:
+      name: griffin.
+      meta_launch_url: https://192.0.2.10:30443/cloud
+  - model: authentik_brands.brand
+    identifiers:
+      domain: authentik-default
+    attrs:
+      default_application:
+        !Find [authentik_core.application, [slug, toy-cloud-portal]]
+      branding_title: griffin.
+      branding_custom_css: |
+        :root {
+          --pf-global--primary-color--100: #8b624b;
+          --pf-global--primary-color--200: #76513c;
+          --pf-global--link--Color: #8b624b;
+          --pf-global--FontFamily--sans-serif: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          --pf-global--BackgroundColor--100: #ffffff;
+          --pf-global--BackgroundColor--200: #f7f4f0;
+        }
+        body { background: #f7f4f0; color: #322922; }
+        .pf-c-background-image { background: #f7f4f0 !important; --pf-c-background-image--BackgroundImage: none; }
+        .pf-c-login__main { background: #ffffff !important; color: #322922 !important; border: 1px solid #ece5dd; border-radius: 20px; box-shadow: 0 14px 50px #4a342808; overflow: hidden; }
+        .pf-c-background-image::before { background: #f7f4f0 !important; background-image: none !important; }
+        .pf-c-login { background: #f7f4f0 !important; }
+        .pf-c-login__main-header { color: #322922; display: block; }
+        .pf-c-login__main-header .pf-c-brand, .pf-c-login__main-header img { display: none !important; }
+        .pf-c-login__main-header::before { content: "griffin."; display: block; color: #8b624b; font-size: 26px; font-weight: 700; margin-bottom: 24px; }
+        .pf-c-login__main-body, .pf-c-login__main-footer, .pf-c-title, .pf-c-form { color: #322922 !important; }
+        .pf-c-form-control { background: #ffffff !important; color: #322922 !important; border-color: #dfd3c6; }
+        .pf-c-button.pf-m-primary { background: #8b624b; border-radius: 9px; }
+        .pf-c-form-control { border-radius: 7px; }
+        a { color: #8b624b; }
+  - model: authentik_core.group
+    id: clients
+    identifiers:
+      name: homelab-cloud-clients
+    attrs:
+      is_superuser: false
+  - model: authentik_flows.flow
+    id: enrollment
+    identifiers:
+      slug: homelab-cloud-enrollment
+    attrs:
+      name: griffin signup
+      title: Create your griffin account
+      designation: enrollment
+      authentication: require_unauthenticated
+  - model: authentik_policies_password.passwordpolicy
+    id: password-policy
+    identifiers:
+      name: homelab-cloud-enrollment-password
+    attrs:
+      password_field: password
+      check_static_rules: true
+      length_min: 12
+      check_zxcvbn: true
+      zxcvbn_score_threshold: 3
+      error_message: Use a strong password of at least 12 characters.
+  - model: authentik_stages_prompt.prompt
+    id: username
+    identifiers:
+      name: homelab-cloud-enrollment-username
+    attrs:
+      field_key: username
+      label: Username
+      type: username
+      required: true
+      order: 0
+  - model: authentik_stages_prompt.prompt
+    id: display-name
+    identifiers:
+      name: homelab-cloud-enrollment-name
+    attrs:
+      field_key: name
+      label: Display name
+      type: text
+      required: true
+      order: 1
+  - model: authentik_stages_prompt.prompt
+    id: password
+    identifiers:
+      name: homelab-cloud-enrollment-password
+    attrs:
+      field_key: password
+      label: Password
+      type: password
+      required: true
+      order: 2
+  - model: authentik_stages_prompt.prompt
+    id: password-repeat
+    identifiers:
+      name: homelab-cloud-enrollment-password-repeat
+    attrs:
+      field_key: password_repeat
+      label: Repeat password
+      type: password
+      required: true
+      order: 3
+  - model: authentik_stages_prompt.promptstage
+    id: prompt
+    identifiers:
+      name: homelab-cloud-enrollment-prompt
+    attrs:
+      fields:
+        [
+          !KeyOf username,
+          !KeyOf display-name,
+          !KeyOf password,
+          !KeyOf password-repeat,
+        ]
+      validation_policies: [!KeyOf password-policy]
+  - model: authentik_stages_user_write.userwritestage
+    id: write
+    identifiers:
+      name: homelab-cloud-enrollment-write
+    attrs:
+      user_creation_mode: always_create
+      user_type: external
+      user_path_template: clients
+      create_users_group: !KeyOf clients
+  - model: authentik_stages_user_login.userloginstage
+    id: login
+    identifiers:
+      name: homelab-cloud-enrollment-login
+  - model: authentik_flows.flowstagebinding
+    identifiers: { target: !KeyOf enrollment, stage: !KeyOf prompt, order: 10 }
+  - model: authentik_flows.flowstagebinding
+    identifiers: { target: !KeyOf enrollment, stage: !KeyOf write, order: 20 }
+  - model: authentik_flows.flowstagebinding
+    identifiers: { target: !KeyOf enrollment, stage: !KeyOf login, order: 100 }
+  - model: authentik_stages_identification.identificationstage
+    identifiers:
+      name: default-authentication-identification
+    attrs:
+      user_fields: [email, username]
+      enrollment_flow: !KeyOf enrollment

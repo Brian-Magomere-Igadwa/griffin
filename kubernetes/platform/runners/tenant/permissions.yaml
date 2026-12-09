@@ -1,0 +1,68 @@
+# Trusted ARC controller can manage only its dedicated tenant runner namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: tenant-arc-manager
+  namespace: physical-tenant-runners
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/status, secrets, serviceaccounts]
+    verbs: [get, list, watch, create, delete, patch, update]
+  - apiGroups: [rbac.authorization.k8s.io]
+    resources: [roles, rolebindings]
+    verbs: [get, list, watch, create, delete, patch, update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tenant-arc-manager
+  namespace: physical-tenant-runners
+roleRef:
+  { apiGroup: rbac.authorization.k8s.io, kind: Role, name: tenant-arc-manager }
+subjects:
+  - {
+      kind: ServiceAccount,
+      name: tenant-arc-controller,
+      namespace: physical-tenant-runner-system,
+    }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: portal-tenant-runners
+  namespace: physical-tenant-runners
+rules:
+  - apiGroups: [""]
+    resources: [configmaps]
+    resourceNames: [runner-authorizations]
+    verbs: [get, patch]
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [get, create, patch, delete]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, delete]
+  - apiGroups: [actions.github.com]
+    resources: [autoscalingrunnersets]
+    verbs: [get, list, create, patch, delete]
+  - apiGroups: [actions.github.com]
+    resources: [ephemeralrunners, ephemeralrunnersets]
+    verbs: [get, list, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: portal-tenant-runners
+  namespace: physical-tenant-runners
+roleRef:
+  {
+    apiGroup: rbac.authorization.k8s.io,
+    kind: Role,
+    name: portal-tenant-runners,
+  }
+subjects:
+  - {
+      kind: ServiceAccount,
+      name: portal-provisioner,
+      namespace: physical-portal,
+    }

@@ -1,0 +1,62 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: physical-tenant-runners
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:Brian-Magomere-Igadwa/griffin.git
+    targetRevision: main
+    path: kubernetes/platform/runners/tenant
+  destination:
+    {
+      server: https://kubernetes.default.svc,
+      namespace: physical-tenant-runners,
+    }
+  ignoreDifferences:
+    - group: ""
+      kind: ConfigMap
+      name: runner-authorizations
+      namespace: physical-tenant-runners
+      jsonPointers: [/data]
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, RespectIgnoreDifferences=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: physical-tenant-runner-controller
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: ghcr.io/actions/actions-runner-controller-charts
+    chart: gha-runner-scale-set-controller
+    targetRevision: 0.15.1
+    helm:
+      skipCrds: true
+      releaseName: tenant-arc
+      valuesObject:
+        podSecurityContext:
+          runAsNonRoot: true
+          runAsUser: 65532
+          seccompProfile: { type: RuntimeDefault }
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: [ALL] }
+        serviceAccount: { name: tenant-arc-controller }
+        flags: { watchSingleNamespace: physical-tenant-runners, logLevel: info }
+        resources:
+          requests: { cpu: 20m, memory: 64Mi }
+          limits: { memory: 256Mi }
+  destination:
+    {
+      server: https://kubernetes.default.svc,
+      namespace: physical-tenant-runner-system,
+    }
+  syncPolicy:
+    automated: { prune: false, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]

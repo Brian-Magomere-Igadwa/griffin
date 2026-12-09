@@ -1,0 +1,23 @@
+homelab.infra:1053 {
+    errors
+    cache 30
+    template IN A {
+        match "^([a-z0-9-]+[.])?homelab[.]infra[.]$" "^[a-z0-9-]+[.]apps[.]homelab[.]infra[.]$"
+        answer "{{ .Name }} 30 IN A 192.0.2.10"
+        fallthrough
+    }
+    template IN AAAA {
+        rcode NOERROR
+    }
+    template ANY ANY {
+        rcode NXDOMAIN
+    }
+}
+.:1053 {
+    errors
+    health :8080
+    ready :8181
+    loop
+    cache 30
+    forward . /etc/resolv.conf
+}

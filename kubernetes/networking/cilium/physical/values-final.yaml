@@ -1,0 +1,7 @@
+# Overlay on values-migration.yaml only after all pod sandboxes have migrated.
+cni:
+  customConf: false
+operator:
+  unmanagedPodWatcher:
+    restart: true
+policyEnforcementMode: default

@@ -1,0 +1,74 @@
+# Trusted platform controllers deploy curated templates; clients cannot write to this repository.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: tenant-root
+  namespace: argocd
+spec:
+  description: Curated tenant namespaces, guardrails and child applications
+  sourceRepos: [git@github.com:example/griffin-tenants.git]
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: tenant-*
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+  clusterResourceWhitelist:
+    - group: ''
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - {group: '', kind: ResourceQuota}
+    - {group: '', kind: LimitRange}
+    - {group: '', kind: Secret}
+    - {group: rbac.authorization.k8s.io, kind: Role}
+    - {group: rbac.authorization.k8s.io, kind: RoleBinding}
+    - {group: networking.k8s.io, kind: NetworkPolicy}
+    - {group: networking.k8s.io, kind: Ingress}
+    - {group: cilium.io, kind: CiliumNetworkPolicy}
+    - {group: traefik.io, kind: ServersTransport}
+    - {group: traefik.io, kind: Middleware}
+    - {group: argoproj.io, kind: Application}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: tenant-control-planes
+  namespace: argocd
+spec:
+  description: Pinned virtual Kubernetes control planes in generated tenant namespaces
+  sourceRepos: [https://charts.loft.sh]
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: tenant-*
+  clusterResourceWhitelist:
+    - {group: rbac.authorization.k8s.io, kind: ClusterRole}
+    - {group: rbac.authorization.k8s.io, kind: ClusterRoleBinding}
+  namespaceResourceWhitelist:
+    - {group: '', kind: ServiceAccount}
+    - {group: '', kind: Secret}
+    - {group: '', kind: ConfigMap}
+    - {group: '', kind: Service}
+    - {group: '', kind: PersistentVolumeClaim}
+    - {group: '', kind: ResourceQuota}
+    - {group: '', kind: LimitRange}
+    - {group: rbac.authorization.k8s.io, kind: Role}
+    - {group: rbac.authorization.k8s.io, kind: RoleBinding}
+    - {group: apps, kind: StatefulSet}
+    - {group: apps, kind: Deployment}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: tenant-workloads
+  namespace: argocd
+spec:
+  description: Applications inside registered virtual clusters; never the physical Kubernetes API
+  sourceRepos: [git@github.com:example/griffin-tenants.git]
+  destinations:
+    - server: https://environment.tenant-*.svc:443
+      namespace: default
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - {group: apps, kind: Deployment}
+    - {group: apps, kind: StatefulSet}
+    - {group: '', kind: PersistentVolumeClaim}
+    - {group: '', kind: Service}

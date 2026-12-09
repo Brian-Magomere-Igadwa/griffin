@@ -1,0 +1,6 @@
+# Prevent kubelet selecting CNI tunnel/host interfaces when new overlays appear.
+machine:
+  kubelet:
+    nodeIP:
+      validSubnets:
+        - 192.168.1.0/24

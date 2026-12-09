@@ -1,0 +1,116 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sql-notes
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: database
+  namespace: sql-notes
+spec:
+  clusterIP: None
+  selector: { app: sql-database }
+  ports: [{ name: mysql, port: 3306, targetPort: 3306 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: database
+  namespace: sql-notes
+spec:
+  serviceName: database
+  replicas: 1
+  selector:
+    matchLabels: { app: sql-database }
+  template:
+    metadata:
+      labels: { app: sql-database }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: database
+          image: mariadb:11.8.9
+          args: [--innodb-buffer-pool-size=64M, --max-connections=20, --performance-schema=OFF]
+          env:
+            - { name: MARIADB_DATABASE, value: notes }
+            - { name: MARIADB_USER, value: notes }
+            - name: MARIADB_PASSWORD
+              valueFrom: { secretKeyRef: { name: database-auth, key: password } }
+            - name: MARIADB_ROOT_PASSWORD
+              valueFrom: { secretKeyRef: { name: database-auth, key: root-password } }
+          ports: [{ name: mysql, containerPort: 3306 }]
+          resources:
+            requests: { cpu: 100m, memory: 192Mi, ephemeral-storage: 64Mi }
+            limits: { cpu: 400m, memory: 384Mi, ephemeral-storage: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          startupProbe:
+            exec: { command: [healthcheck.sh, --connect, --innodb_initialized] }
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            exec: { command: [healthcheck.sh, --connect, --innodb_initialized] }
+            periodSeconds: 5
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/mysql }
+            - { name: run, mountPath: /run/mysqld }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: run, emptyDir: { sizeLimit: 16Mi } }
+        - { name: tmp, emptyDir: { sizeLimit: 64Mi } }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: local-path
+        resources: { requests: { storage: 1Gi } }
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: write-note
+  namespace: sql-notes
+spec:
+  activeDeadlineSeconds: 300
+  backoffLimit: 1
+  template:
+    metadata:
+      labels: { app: sql-client }
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: client
+          image: mariadb:11.8.9
+          command: [sh, -ec]
+          args:
+            - |
+              for attempt in $(seq 1 100); do
+                if mariadb --connect-timeout=2 -h database -u notes notes -e "CREATE TABLE IF NOT EXISTS messages (id INT PRIMARY KEY, body VARCHAR(100)); INSERT INTO messages VALUES (1,'Hello from my own SQL project') ON DUPLICATE KEY UPDATE body=VALUES(body); SELECT body FROM messages WHERE id=1;"; then exit 0; fi
+                sleep 2
+              done
+              exit 1
+          env:
+            - name: MYSQL_PWD
+              valueFrom: { secretKeyRef: { name: database-auth, key: password } }
+          resources:
+            requests: { cpu: 25m, memory: 32Mi, ephemeral-storage: 16Mi }
+            limits: { cpu: 100m, memory: 64Mi, ephemeral-storage: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }

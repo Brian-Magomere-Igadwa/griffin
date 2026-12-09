@@ -1,0 +1,1354 @@
+{
+  "sourceCommit": "ffbacbfe87063ca85390c22a33881ff2489789b8",
+  "kind": "Curated reference snapshot; no original Git history or private operator files.",
+  "files": [
+    {
+      "path": ".github/SECURITY.md",
+      "sha256": "dc0057ef8a6107460eb7b2565a40b8b921b6bbe4dc445de127afcdee475ff5d0"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "8c8bd2dc7411b6b15b92621be648f9939d1671aafa840dd6e1790f66b746cb12"
+    },
+    {
+      "path": ".github/workflows/secret-scan.yml",
+      "sha256": "0771ce729827b0d02c73c54b12048f2a65822d0ee5f0ea6e41d3c1ec98f06e7d"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "dbd72f5bb331d60d80645ba311b2ff2594d094cfb9ba809e9e6ac1355d9c1fae"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "NOTICE",
+      "sha256": "4b7ef849149839d7a1bf2b7114b307d90c34ce34c8064f52f23c54f39e560f46"
+    },
+    {
+      "path": "README.md",
+      "sha256": "e53c7231a5f7b226ad43b6c5718fec9c84834dbc03e162dc87ec24d05fd32c62"
+    },
+    {
+      "path": "SETUP.md",
+      "sha256": "1aa041fcec3fc9b0469b730b65ddbabb4e55524c2036db80ff969fb30bbb4255"
+    },
+    {
+      "path": "assets/screenshots/mobile.png",
+      "sha256": "b31e1076b3a47cfc81a1db8dc11576573b3ff1581af28bfd144ee4e3dac494fd"
+    },
+    {
+      "path": "assets/screenshots/platform.png",
+      "sha256": "aea9084dcf42c020094e6444d927e63ed1b0ea7c3e0b86e483c535ea2c539254"
+    },
+    {
+      "path": "assets/screenshots/topology.png",
+      "sha256": "fdaa8c92fe19d5c57f0055895e2d16ff499942c752565af93e0df60d92a1f71c"
+    },
+    {
+      "path": "assets/screenshots/workspace.png",
+      "sha256": "5282686721997e9e7a2da3c5f54b7f30fa7ce8f00c059dcebcf1477df927bc32"
+    },
+    {
+      "path": "assets/stack.svg",
+      "sha256": "4d52f4f0cac17a15ed5992d2b0c1eac5c721c5f154cd8e2e00121a5c80bd338b"
+    },
+    {
+      "path": "demo/index.html",
+      "sha256": "15e4053aa57328fa097c915d3d59d2f8fd3d17f2c97fe70dc76859bf400821a7"
+    },
+    {
+      "path": "examples/tenant-ci/go-service/Dockerfile",
+      "sha256": "ac806c8cda2202bdd37918c05fcbcb0fe4c9d769eeea2f3ff0655a129bc991a0"
+    },
+    {
+      "path": "examples/tenant-ci/go-service/go.mod",
+      "sha256": "36e7de5b43c7506a598a40765113e9dce4392d84db75203656a159445068e80d"
+    },
+    {
+      "path": "examples/tenant-ci/go-service/main.go",
+      "sha256": "f7d320460f15a0a3dc2ee9fe7f48de4599b31bb63bd11544962310a1fd3c1108"
+    },
+    {
+      "path": "examples/tenant-ci/private-image.yml",
+      "sha256": "564e57ea349bce9dbfd8fe9b27532af8ec0c45a3832ad807d41804ad3e04a1f1"
+    },
+    {
+      "path": "examples/tenant-ci/product-image.yml",
+      "sha256": "7607c85664400f87fa6c905b6993e65b3e3bf6bb7a085d01d4f9b4c950e2df3d"
+    },
+    {
+      "path": "examples/tenant-ci/s3-artifacts.yml",
+      "sha256": "a369b95e6e879db842d1ffe408a353e3cd8c0ee4cdf7925713fdadf872bf2887"
+    },
+    {
+      "path": "examples/tenant-projects/counter-chart/Chart.yaml",
+      "sha256": "c469eba5e659368d04641848114c839a1777d833c4b85b2169f8d0fad4c1a1ab"
+    },
+    {
+      "path": "examples/tenant-projects/counter-chart/templates/project.yaml",
+      "sha256": "9db2bf4a4e5c5ec75bb81486290aad44e358128c5f0ef9610cb8010a03622afc"
+    },
+    {
+      "path": "examples/tenant-projects/counter-chart/values.yaml",
+      "sha256": "6c13fc920507b472833a815373ded0ad84d3d75c93b0619a361d7ba6249e4099"
+    },
+    {
+      "path": "examples/tenant-projects/sql-notes/project.yaml",
+      "sha256": "9548bff9a1a15401f55d6e3ba72b14ad4d1517a2ef85cc8b22e987724e1f9250"
+    },
+    {
+      "path": "gitops/physical/applications/hello.yaml",
+      "sha256": "e0affe62471c7a50181791c10b9737913cecd96e12e5a659afd1dd00162098b1"
+    },
+    {
+      "path": "gitops/physical/applications/physical-authentik-postgres.yaml",
+      "sha256": "9a75fc081bb5893cc07dd5e3bb143ee9a4db05f264a9c54d728f74626c94e126"
+    },
+    {
+      "path": "gitops/physical/applications/physical-authentik.yaml",
+      "sha256": "132286eebd83cd63720ab86c440aed5f9ed14b38fbe22a39557b856bc1ac3ad3"
+    },
+    {
+      "path": "gitops/physical/applications/physical-cert-manager.yaml",
+      "sha256": "323c880c4fe05c29aaf90c2a92e4eda72ef0dd9be15fe5000310a10f63b0101c"
+    },
+    {
+      "path": "gitops/physical/applications/physical-certificates.yaml",
+      "sha256": "3357cf24d046c13f23109145a164e298c13366963c9335c5ccd09faa77d8e34e"
+    },
+    {
+      "path": "gitops/physical/applications/physical-cilium.yaml",
+      "sha256": "d77918b6971777420c4e8d99fb232dc1a9bc1ffc27586b1ab6d281a5ada81018"
+    },
+    {
+      "path": "gitops/physical/applications/physical-compute-importer.yaml",
+      "sha256": "92d105eead896f89de286379f2909e3722679249d02b899ca52bbf7d5a5defe1"
+    },
+    {
+      "path": "gitops/physical/applications/physical-compute-operator.yaml",
+      "sha256": "659ce21237efd4e74f406a1b0a1c406c57fd61d228c6ab6a950944820d8d8a6c"
+    },
+    {
+      "path": "gitops/physical/applications/physical-compute.yaml",
+      "sha256": "e617e900212dd34c3736f2e53c3857e322c4a03f618d0616baf648f2be9de917"
+    },
+    {
+      "path": "gitops/physical/applications/physical-dns.yaml",
+      "sha256": "45a48d9cccc8dbadea4bb65219149be9b13e6fcc828525056ed7302238ee46f7"
+    },
+    {
+      "path": "gitops/physical/applications/physical-lan.yaml",
+      "sha256": "65db55c155254d5e41d620c1ba42fc555297b14a8c9d4a568449f3999a0604fe"
+    },
+    {
+      "path": "gitops/physical/applications/physical-logging.yaml",
+      "sha256": "5969f16f250cf58a0df6d889618fd152006ccea3b32993ae5d2a96d0aea2e473"
+    },
+    {
+      "path": "gitops/physical/applications/physical-metrics.yaml",
+      "sha256": "929de9aa975482f3d069108a22631dc10c799b2d166bdcaec0bb57c3f1f8a680"
+    },
+    {
+      "path": "gitops/physical/applications/physical-monitoring.yaml",
+      "sha256": "f72ea1f2fe49e280994b7a09623867102bd5f262e77cd0aa231c03cf9b56cdd5"
+    },
+    {
+      "path": "gitops/physical/applications/physical-portal.yaml",
+      "sha256": "d240516d0b49eb028cf986497252dcca9c5eced7adde67ea07f7b58d344e9f74"
+    },
+    {
+      "path": "gitops/physical/applications/physical-registry.yaml",
+      "sha256": "e195087a86d685c806855de1240e1476cd1a8feb6cdb29f8aa1ac104cbd39d78"
+    },
+    {
+      "path": "gitops/physical/applications/physical-runners.yaml",
+      "sha256": "9609e2673d74830120f468603792a338c97acad01f6af441bb6dfa1c86bca39e"
+    },
+    {
+      "path": "gitops/physical/applications/physical-storage.yaml",
+      "sha256": "c69ecd9a57214b7ff1862674ffb6f05deea9054b50796fd4f4209e8107086745"
+    },
+    {
+      "path": "gitops/physical/applications/physical-tenancy.yaml",
+      "sha256": "2508ad896fcd0465ebabeac5543fa3d96d56fb782906aaf931fdbde47231f12d"
+    },
+    {
+      "path": "gitops/physical/applications/physical-tenant-runners.yaml",
+      "sha256": "9fb6c015218118573c94908df3ccfa13b8b7f29489de3cb867e6b266cffa9adc"
+    },
+    {
+      "path": "gitops/physical/applications/physical-traefik.yaml",
+      "sha256": "a2e79ac60d4c56714989a6e220bed7d2863da844e8426876a7b0ce471dc2580a"
+    },
+    {
+      "path": "gitops/physical/root.yaml",
+      "sha256": "bad0a04fa01f0993b0f9e44db673aa4972feeef55d00694393d4c5b291f84261"
+    },
+    {
+      "path": "kubernetes/networking/cilium/physical/values-final.yaml",
+      "sha256": "c34bc98d881ceda290c223f5c4485fd966ca121258c43b09a9821acef2edadc1"
+    },
+    {
+      "path": "kubernetes/networking/cilium/physical/values.yaml",
+      "sha256": "3c680de9e9d878370d886fcf640ac392093a8d49b50369b1556cf6b49596888f"
+    },
+    {
+      "path": "kubernetes/platform/argocd-ingress/certificate.yaml",
+      "sha256": "854360b64160ebd805805d688d963ea626aec481774e487a015541b0d18cf99b"
+    },
+    {
+      "path": "kubernetes/platform/argocd-ingress/ingress.yaml",
+      "sha256": "4f2774b4c12d6ad7e4fb6bf227cfedb1154138dccb3195a2adcfd4752d7ae7b7"
+    },
+    {
+      "path": "kubernetes/platform/argocd-ingress/kustomization.yaml",
+      "sha256": "c343caa4d64ff479443b9e91c12df7935b884c8e81bd5c94446684e1c956bc43"
+    },
+    {
+      "path": "kubernetes/platform/authentik/create-secrets.sh",
+      "sha256": "f9441f3ce9c72b4d838b652599933481ecc8b91f130c5fda33e1553cd44c387b"
+    },
+    {
+      "path": "kubernetes/platform/authentik/physical/blueprints/signup.yaml",
+      "sha256": "ad483bcc056509ca039737fbb31d6fb96036cdcbc8d836d89fd11eafaec7e27e"
+    },
+    {
+      "path": "kubernetes/platform/authentik/physical/kustomization.yaml",
+      "sha256": "3b894efbcbcbe3a6d011a325fdbf45bdd610bfe2ac3eba11974c27fdbd85e2f2"
+    },
+    {
+      "path": "kubernetes/platform/authentik/physical/postgres.yaml",
+      "sha256": "fbaa9589315463b47b1a15abcf2fd6916c1c51ea525729724e04f5d5f81f6d77"
+    },
+    {
+      "path": "kubernetes/platform/authentik/physical/signup-import.yaml",
+      "sha256": "e68dbe9bd81710523666a90270144fff93333e1064cca6b24c83796904d84f04"
+    },
+    {
+      "path": "kubernetes/platform/certificates/physical/certificates.yaml",
+      "sha256": "6aec3c0813ec45ea5e30a31bea3379e0367f140cba20af4f679515c38e5ad96e"
+    },
+    {
+      "path": "kubernetes/platform/certificates/physical/kustomization.yaml",
+      "sha256": "e9c87b1fb46f5558599f150aca353e9bd25b1f219a2e41a3f30bedfbe0441ef2"
+    },
+    {
+      "path": "kubernetes/platform/compute/importer/cdi.yaml",
+      "sha256": "fd22de9d91e30c6277d3cfadc2407fb242bbad4cbed86b15b4dbe594250a5e9e"
+    },
+    {
+      "path": "kubernetes/platform/compute/importer/kustomization.yaml",
+      "sha256": "6841a9c419dd5a448b9f8efb0e1afa6500de12ac69a560ba939cdf5bac74b805"
+    },
+    {
+      "path": "kubernetes/platform/compute/importer/scratch-storage.yaml",
+      "sha256": "4bab1c6a243ca4381e2b4381083b429bc9c26b68766e57d9b553a149dda72fb8"
+    },
+    {
+      "path": "kubernetes/platform/compute/importer/upstream-v1.66.1.yaml",
+      "sha256": "aa7ab4b13b6d40bfce8c7bbac875fde4afb3dba7b53d5c33023769e5bce71133"
+    },
+    {
+      "path": "kubernetes/platform/compute/operator/kustomization.yaml",
+      "sha256": "46bf08db3fcc9524cc9fc3157f574f542317625e5c22728d9705139835399b24"
+    },
+    {
+      "path": "kubernetes/platform/compute/operator/upstream-v1.9.1.yaml",
+      "sha256": "9ac45a436c49d32e6fc21d542bcb7600b970705297b9e6752f3ef9b0a1d292da"
+    },
+    {
+      "path": "kubernetes/platform/compute/physical/admission.yaml",
+      "sha256": "dd460d37df9169520bea8ffbfdd983db12e587f4833ae7519cedab2a861b62d8"
+    },
+    {
+      "path": "kubernetes/platform/compute/physical/kubevirt.yaml",
+      "sha256": "528a7bfdbc705690a327f84f66aa0beda9c39bef9a9ca044147780bfe2a439f8"
+    },
+    {
+      "path": "kubernetes/platform/compute/physical/kustomization.yaml",
+      "sha256": "884952f7d60d0739a4ad046ac08efa711efe1c13962d283bdcc13271bd74e96a"
+    },
+    {
+      "path": "kubernetes/platform/compute/physical/portal-rbac.yaml",
+      "sha256": "5fc2873f3c5485512a611e99b1af8d8a2e17397b4055c095f61293cf5fba2b0d"
+    },
+    {
+      "path": "kubernetes/platform/compute/physical/workspace.yaml",
+      "sha256": "beb58fa5c362fe6bcf1df2d047a9c48273723e9b44aad6695c5da379012e1d60"
+    },
+    {
+      "path": "kubernetes/platform/dns/physical/Corefile",
+      "sha256": "ccd834a78d5175f3f2e5566f84acbe381b9a61fffa3aee980839223e36789b15"
+    },
+    {
+      "path": "kubernetes/platform/dns/physical/dns.yaml",
+      "sha256": "6c417515528b8c6c280dd948fe60eae0ae54d9cc40074ed093771fedbe56764b"
+    },
+    {
+      "path": "kubernetes/platform/dns/physical/kustomization.yaml",
+      "sha256": "f1121b3028f3be6fcd537aaee8a71c2f904c41dcd10b2337f07209a1ecdf2b2e"
+    },
+    {
+      "path": "kubernetes/platform/hello/base/certificate.yaml",
+      "sha256": "9bf17fcbbc865559af51c5ace50d2925d8f0b6ef4e3f6f0ae1426f9728b7856e"
+    },
+    {
+      "path": "kubernetes/platform/hello/base/deployment.yaml",
+      "sha256": "0d8ed3efc508204b9cb62c9cd5e63433121ff2e1687d5f083e3d44fda6a28ef2"
+    },
+    {
+      "path": "kubernetes/platform/hello/base/ingress.yaml",
+      "sha256": "5ea2f7b82b7a9985707f4213fbdd0fd2ccaea495d3d2bae36df4e73ba4e84c6a"
+    },
+    {
+      "path": "kubernetes/platform/hello/base/kustomization.yaml",
+      "sha256": "91bbe0ab34f5e3c5dfae74199f22a5baf7cc5a0e341df4745986ae4d901f9b90"
+    },
+    {
+      "path": "kubernetes/platform/hello/base/service.yaml",
+      "sha256": "d8ea9e8eeea5954a689ef8b81b13c5abe4b4dddcbaf1d2286100e547461f2e9f"
+    },
+    {
+      "path": "kubernetes/platform/hello/overlays/physical/kustomization.yaml",
+      "sha256": "b3a303c4727746c428e00711e68d68d162294bc891e678b1a268948176485ff2"
+    },
+    {
+      "path": "kubernetes/platform/lan/argocd.yaml",
+      "sha256": "1c530ff13adb06e10cd55b8756476a7fd0e760d084934490ee87f8a787c6b78d"
+    },
+    {
+      "path": "kubernetes/platform/lan/kustomization.yaml",
+      "sha256": "f935da28da6251dc4fa5424aa42cce725b71f79e4d7e9575c17cb4f906a58930"
+    },
+    {
+      "path": "kubernetes/platform/lan/routes.yaml",
+      "sha256": "9017650e19201f3f25f1eb4a34ce61cd8ca89c94b2044d63ca67f72a0f4d42d4"
+    },
+    {
+      "path": "kubernetes/platform/lan/standard-https.yaml",
+      "sha256": "6d2d80491c2bc8093dc64d08c961af4b195e645279af2ad78ed01ac5e559469c"
+    },
+    {
+      "path": "kubernetes/platform/logging/physical/config.alloy",
+      "sha256": "6ab49e9259611e024829dc5f45964067c6a3155b7b744d9f1fd128da4f0239f5"
+    },
+    {
+      "path": "kubernetes/platform/logging/physical/grafana-access.yaml",
+      "sha256": "7ac27508f1b20b6ecd0f94ed03b29246d2a7703ad98266e80404b2972d1a7c29"
+    },
+    {
+      "path": "kubernetes/platform/logging/physical/kustomization.yaml",
+      "sha256": "dc8dc0af246485166c9b90cece59057efa442596d751587430f8176610be6e7e"
+    },
+    {
+      "path": "kubernetes/platform/logging/physical/logging.yaml",
+      "sha256": "f45c0fbdc1e406e0660cdc42d13d903cb5f436517334784b72ec8abf4d4ca84f"
+    },
+    {
+      "path": "kubernetes/platform/logging/physical/loki.yaml",
+      "sha256": "1266fa94538763cac7a27dd442968f738427751580a5238b9036eec218bc9ca8"
+    },
+    {
+      "path": "kubernetes/platform/metrics/physical/kustomization.yaml",
+      "sha256": "9193c40a34458da495e692760143319caeb9a17969bf7fdd91bde039d16a7700"
+    },
+    {
+      "path": "kubernetes/platform/metrics/physical/tls.yaml",
+      "sha256": "2909bb2182fdbe2a65faba3daaf895d399aa6512e5f7aaa81e63ee284d8978db"
+    },
+    {
+      "path": "kubernetes/platform/metrics/physical/upstream.yaml",
+      "sha256": "1cec29a5267809306a2c6ec74a3e449abbb705b4a8beed0c8a1963910f72c79b"
+    },
+    {
+      "path": "kubernetes/platform/monitoring/host/host-metrics.yaml",
+      "sha256": "ed8e31c2205c125e9df968db07f1f345b7a0e8cb2c3d1e0f66e51b1ceb932220"
+    },
+    {
+      "path": "kubernetes/platform/monitoring/host/host-policy.yaml",
+      "sha256": "cfe1b1990b9df0da34cbe004069621db5bfc659bcb0766e20492ee44b4223634"
+    },
+    {
+      "path": "kubernetes/platform/monitoring/host/kustomization.yaml",
+      "sha256": "b42a7bd28597e72204dcc9441e8772bc518de59fde5e576219b20423018f1982"
+    },
+    {
+      "path": "kubernetes/platform/monitoring/physical/access.yaml",
+      "sha256": "633d0eef19820e54298a8a1be1bdfd199988ab802b98a3299d9211cfc8c3299f"
+    },
+    {
+      "path": "kubernetes/platform/monitoring/physical/griffin-platform.json",
+      "sha256": "136987c850a61817c20644b0cc69862d8a6de2f0ac6d20180e092fae3cce21b2"
+    },
+    {
+      "path": "kubernetes/platform/monitoring/physical/kustomization.yaml",
+      "sha256": "927f1b807c383be66e4fe69c14d394acdf0f268512cf6c57a27439222e3fec1e"
+    },
+    {
+      "path": "kubernetes/platform/monitoring/physical/platform-metrics.yaml",
+      "sha256": "703310d16fb5793458feb3f54fce8bc601e49e916a8140f7dd6d988d0dea309a"
+    },
+    {
+      "path": "kubernetes/platform/portal/physical/bootstrap.yaml",
+      "sha256": "3ccbe075eee74fb600b6ee8d9e03a40ce47822b5797cdf9ea7717d74138adc3e"
+    },
+    {
+      "path": "kubernetes/platform/portal/physical/ca.yaml",
+      "sha256": "fb3675d9f73a6fcc484614396eba690f744585ae54b168fb3c160a83623a62f2"
+    },
+    {
+      "path": "kubernetes/platform/portal/physical/kustomization.yaml",
+      "sha256": "95559dadc282deb52e8d0a94288ad7c13cacb76359bd410bbe9326367eefe744"
+    },
+    {
+      "path": "kubernetes/platform/portal/physical/portal.yaml",
+      "sha256": "8acfb255f24b4b3c62441c0cf7f8f7cbbac9c101606360f6fd0fe955ff31690a"
+    },
+    {
+      "path": "kubernetes/platform/portal/physical/postgres.yaml",
+      "sha256": "9798f40097d68d359da4731abd241f9ef93fed7fb9862a12cc2b3697ad797a9d"
+    },
+    {
+      "path": "kubernetes/platform/portal/provisioning/enable.yaml",
+      "sha256": "eb6b373ce8db03f63c5b57a62089ac73fd705a649a07c4cacd7c80b62822f275"
+    },
+    {
+      "path": "kubernetes/platform/portal/provisioning/kustomization.yaml",
+      "sha256": "600cf8eb307b94adfd87eb9606e25ab8cd94ae156d28f3636de412cd2b66e46a"
+    },
+    {
+      "path": "kubernetes/platform/portal/provisioning/provisioning.yaml",
+      "sha256": "bfc85a972916d9db90215b5339de3106f6ad80ede00059ea661b9d5d0e74f60e"
+    },
+    {
+      "path": "kubernetes/platform/registry/physical/harbor.yaml",
+      "sha256": "1ad92b4257faf5ae2f09e8c12fc768333511ea2c270768f6b1effc50f14e1d5d"
+    },
+    {
+      "path": "kubernetes/platform/registry/physical/kustomization.yaml",
+      "sha256": "179369722ec87320b09d67a35f4eccf0af2de7c56817582478aa1d41b0decf3e"
+    },
+    {
+      "path": "kubernetes/platform/registry/physical/namespace.yaml",
+      "sha256": "df8e12bcca792a805b176fac90138989d36dfa8c905c7269abdb358b18482b54"
+    },
+    {
+      "path": "kubernetes/platform/registry/physical/network-policy.yaml",
+      "sha256": "ddf34611cb7857e67082d0ae6c0dc09c2e7bbc36d8240fb7d02092554649d390"
+    },
+    {
+      "path": "kubernetes/platform/registry/physical/portal-rbac.yaml",
+      "sha256": "8268d7560e6d47802990e70d0209bfc2be40adc398a1665c18dad5803ee6e0bf"
+    },
+    {
+      "path": "kubernetes/platform/registry/physical/runner-endpoint.yaml",
+      "sha256": "b42aaf41aad9713d02b846a372421a2b639010dbf77a75252def9930b2abcd7e"
+    },
+    {
+      "path": "kubernetes/platform/registry/physical/scanner-network.yaml",
+      "sha256": "e013f2e9255a08e7b50328a51db3bfd215a146bb6b3e3ce3b0e96e80cf2e1f10"
+    },
+    {
+      "path": "kubernetes/platform/registry/physical/scanner.yaml",
+      "sha256": "47b547f491a9ce369f676430a4298adb28618241a616481cc5af4aa7d25b26f3"
+    },
+    {
+      "path": "kubernetes/platform/registry/values.yaml",
+      "sha256": "b894fbacfca2e0540ee1d0714ec9baa65ec681310cd09c8622d91bfbe2c7bd7e"
+    },
+    {
+      "path": "kubernetes/platform/routing-demo/certificate.yaml",
+      "sha256": "28141ec9e9f9d1043104dac731c053f720f8f197f8851d9f3faca21133e91e4c"
+    },
+    {
+      "path": "kubernetes/platform/routing-demo/deployment.yaml",
+      "sha256": "e4b3941ec7b26f91b4cbd93755d4ed982f0c5c3539fe209c84cf8db866660870"
+    },
+    {
+      "path": "kubernetes/platform/routing-demo/ingress.yaml",
+      "sha256": "771813db11500342e219a1925e5b834bb4f11b8ab1ac9d0aa652ef33ca96d949"
+    },
+    {
+      "path": "kubernetes/platform/routing-demo/kustomization.yaml",
+      "sha256": "91bbe0ab34f5e3c5dfae74199f22a5baf7cc5a0e341df4745986ae4d901f9b90"
+    },
+    {
+      "path": "kubernetes/platform/routing-demo/service.yaml",
+      "sha256": "00a9dbe6d34c090006fe01c89483f2f78f31a6640b97fd0143f2c5b4dee1bb95"
+    },
+    {
+      "path": "kubernetes/platform/runners/physical/authorization-gate.yaml",
+      "sha256": "120546402683f9d36fa6aecd8c5f120a3170d5171089d762ad2218ef5e31e8dd"
+    },
+    {
+      "path": "kubernetes/platform/runners/physical/kustomization.yaml",
+      "sha256": "82b21d25d526766c0d6f7925eb7389348d0ddd396ae81776f446a56450e0c2a0"
+    },
+    {
+      "path": "kubernetes/platform/runners/physical/namespace.yaml",
+      "sha256": "7791758306a2cddddd84d51d9869e678362e236f8f102c4d9d60d4d0b6c881ef"
+    },
+    {
+      "path": "kubernetes/platform/runners/physical/portal-observer.yaml",
+      "sha256": "1ae912976da158221bc464fcb46260423414e747186d014637a2779c772a8a78"
+    },
+    {
+      "path": "kubernetes/platform/runners/tenant/job-contract.yaml",
+      "sha256": "e17df23e77c1b9d791ebdbd024af9273b80dff0b952f0bc0aaa6a9dc87cd8d3f"
+    },
+    {
+      "path": "kubernetes/platform/runners/tenant/kustomization.yaml",
+      "sha256": "b8102abfba79548be1960ce53d71712a1bb3af7ef88fefc866291d35e416627b"
+    },
+    {
+      "path": "kubernetes/platform/runners/tenant/namespace.yaml",
+      "sha256": "5201042e4452fc9eb3a58df0ab72ec0d1392309d43d1b8e1096f329ef0dd1e39"
+    },
+    {
+      "path": "kubernetes/platform/runners/tenant/permissions.yaml",
+      "sha256": "75985c606d0e1a41137b52e54f37ddffd0cfeda0dfcf88938d01fb09224e2045"
+    },
+    {
+      "path": "kubernetes/platform/tenancy/physical/firewall-admission.yaml",
+      "sha256": "e84cdd5eebcdebd8703ee25ae573e007dcf69c03384018516d839c8762bda52d"
+    },
+    {
+      "path": "kubernetes/platform/tenancy/physical/kustomization.yaml",
+      "sha256": "b20ba51a0deafd3e723293dbc4824426ec48aa3bdb251159be600ad4e3a9aa24"
+    },
+    {
+      "path": "kubernetes/platform/tenancy/physical/maintenance.yaml",
+      "sha256": "73fa65d47f86d79ea8f887fdac5c1bbd217485aeef478f627ea3b35d404c8d62"
+    },
+    {
+      "path": "kubernetes/platform/tenancy/physical/portal-rbac.yaml",
+      "sha256": "4cf265bdc7780504d165bce12a53c633fb7091f148cb7606da5fb0b4beb7217d"
+    },
+    {
+      "path": "kubernetes/platform/tenancy/physical/projects.yaml",
+      "sha256": "f5a509056a7b214402268de26ab461916720aef3679299ee3ed0273644d5c058"
+    },
+    {
+      "path": "kubernetes/platform/tenancy/physical/remote-access.yaml",
+      "sha256": "7271fe36e8fedce15248d21a4ffb4ad4e7f1fb7c0ce0934192ab2135716d9edd"
+    },
+    {
+      "path": "kubernetes/platform/tenancy/physical/root.yaml",
+      "sha256": "94d2a154bb8725a32f4d8cc6ab27b6c095d33aa6ef06722f5a634ad1cd2d6e04"
+    },
+    {
+      "path": "licenses/THIRD-PARTY.txt",
+      "sha256": "202a1d16fe203ae79b276ebf83c08a5c02b7a433003ef908ba34835a4db87169"
+    },
+    {
+      "path": "licenses/containerized-data-importer.txt",
+      "sha256": "5febf914b9f9eed690207764788b0660d5a6ceefdf6f9fb2d8e47bdac3ffefa3"
+    },
+    {
+      "path": "licenses/kubevirt.txt",
+      "sha256": "5febf914b9f9eed690207764788b0660d5a6ceefdf6f9fb2d8e47bdac3ffefa3"
+    },
+    {
+      "path": "licenses/metrics-server.txt",
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    {
+      "path": "portal/.dockerignore",
+      "sha256": "7c8c161ac082a4249d870b81571f35b2a7cbc027e08ea2b1cafeb6ccf6e08bfb"
+    },
+    {
+      "path": "portal/.eslintignore",
+      "sha256": "728a0afb3b9cf3208e9e287d2b3e6dc235672f7b5b27f815c87422799230f3b3"
+    },
+    {
+      "path": "portal/.eslintrc.js",
+      "sha256": "a2c4507d395c6d38e5545384cd3ce260c618c9a3d275fcb8b01433bd19cf5529"
+    },
+    {
+      "path": "portal/.gitignore",
+      "sha256": "ceb49d7963d45720d6e982ed8c0f7447ef78468bb4eb811e38298539dd07846f"
+    },
+    {
+      "path": "portal/.prettierignore",
+      "sha256": "c73bde67f687992164d49bbeb9a55390da5253e3f2dd3055b1285a37f4ce068d"
+    },
+    {
+      "path": "portal/.yarn/.gitkeep",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portal/.yarnrc.yml",
+      "sha256": "0a728d20a46b9d358e87c93b906efacf657e9480991eb75e4c16ec78f756f720"
+    },
+    {
+      "path": "portal/app-config.production.yaml",
+      "sha256": "a4f678a9099178d68782f97b767b50c022455661e03db0b8c3531601e50ce873"
+    },
+    {
+      "path": "portal/app-config.yaml",
+      "sha256": "07b55141f4ac4a02ed58eb2a436a9092cb62b94a55257b2b461df34ebd8f4197"
+    },
+    {
+      "path": "portal/backstage.json",
+      "sha256": "e5ff55912ec674e54970798deda1a4c726fe51dc9cc74ebf18672e6560312009"
+    },
+    {
+      "path": "portal/catalog-info.yaml",
+      "sha256": "90371f9cd02f56c093b4c180dcab958752e6a35cef4729b7d8f041e8060df20e"
+    },
+    {
+      "path": "portal/package.json",
+      "sha256": "68333f0d8d585f90c6e4cf7c982ac7bed404256c9d00eecbec181719817f684a"
+    },
+    {
+      "path": "portal/packages/app/.eslintignore",
+      "sha256": "cde1925e8f892f5ddaadebfecbdd060398f5d76d3d19224f60d08343d3bbde20"
+    },
+    {
+      "path": "portal/packages/app/.eslintrc.js",
+      "sha256": "f61f7acd416391f3b9a42125f08667029b3b6ac1afc4996fbc34c06d4fc4565d"
+    },
+    {
+      "path": "portal/packages/app/e2e-tests/app.test.ts",
+      "sha256": "4023eaec39752ca95b26331e84cb4a1c5927281dcba87fb7e22ed5c0a2f94e3c"
+    },
+    {
+      "path": "portal/packages/app/package.json",
+      "sha256": "b5630f2ace2014cbc7acaf297ee0edf3dc83ccfab6c6f180265c4fa328f9a319"
+    },
+    {
+      "path": "portal/packages/app/public/android-chrome-192x192.png",
+      "sha256": "47bcc7c7946717af22eab3372271e0dec6e3a2f52995ee60acb4a7dbb68836b2"
+    },
+    {
+      "path": "portal/packages/app/public/apple-touch-icon.png",
+      "sha256": "4b32166acf4afc07e40ea53d9861c6e163e9049eab3ed78619aecdea9efc35b5"
+    },
+    {
+      "path": "portal/packages/app/public/favicon-16x16.png",
+      "sha256": "10bb2e961a8b15797369c0681469442fb09a9938e814aa0d0d29e2a23de5dce8"
+    },
+    {
+      "path": "portal/packages/app/public/favicon-32x32.png",
+      "sha256": "9f8a323ea717d5bceb1750fd200a6e674aa8504716ab520411dec909b598d161"
+    },
+    {
+      "path": "portal/packages/app/public/favicon.ico",
+      "sha256": "0c332b1bc99d66ff7d2651240c020f8881f52eb2afda34b826221d98240e0990"
+    },
+    {
+      "path": "portal/packages/app/public/index.html",
+      "sha256": "68bd7c91a9a54e16a89c85a52c77ead0620500c455566a6dfea051844062a31d"
+    },
+    {
+      "path": "portal/packages/app/public/manifest.json",
+      "sha256": "9ab1e7b434ede735159e4b4164212b9204e67c47def495dc6c5f65a73c02c5eb"
+    },
+    {
+      "path": "portal/packages/app/public/robots.txt",
+      "sha256": "3ff0048f3edebfe57ead4ccbb645660094be33f7df63b6f4ee65f631f91c5d35"
+    },
+    {
+      "path": "portal/packages/app/public/safari-pinned-tab.svg",
+      "sha256": "74b000b16d5c34aef7f396d3ab19988627d5ae282a60132ceb403d63ac10eaa3"
+    },
+    {
+      "path": "portal/packages/app/src/App.test.tsx",
+      "sha256": "8875a7664032b2134afc6bbb733e845347fe05cd4e4bed1ca8a8e03d3ea8b182"
+    },
+    {
+      "path": "portal/packages/app/src/App.tsx",
+      "sha256": "0c422ee616206da135d1c09857f63f92e818053aebae39abdb3fda219ca8d598"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/AccountIntroduction.test.tsx",
+      "sha256": "600f28298a8b9bd041c5eee8d23122b2d79f27caadbc20363b913fa4510ff140"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/AccountIntroduction.tsx",
+      "sha256": "c904568c330a67b4c97902040347b56cb426b7325f1f384f1837fae723e8dac1"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/Artifacts.test.tsx",
+      "sha256": "930595dcc64aed3aea34884676e93153423f4fac8f781f34fbc955d3840e8c1b"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/CloudLayout.test.tsx",
+      "sha256": "88a4ea14c4cc946f277219bce1bf52cf35acbf836e1e5eeb54d50eb1e5a2974d"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/CloudPage.test.tsx",
+      "sha256": "055a86a98221690330d52d3c06c526e271b1c55e6b9ef2cf15cbb08a13bb9238"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/CloudPage.tsx",
+      "sha256": "77e313e93f1f86fea139430f5dc7d781804544d6a06144e9cb0029cb21c754e0"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/CloudSignIn.test.tsx",
+      "sha256": "3d66f3dbc607a2e49c2f90a74d0599e0446ffa1806bc1427be9766227789ac1d"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/CloudSignIn.tsx",
+      "sha256": "650533c0f1504635a591cb33cae5d31ad969d773abab6d536b49d0a771ed0e9d"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/EnvironmentBudgets.test.tsx",
+      "sha256": "fee8af3b3e68aafa9d349b240014430a354c6fb375b78fee1e22aa085ac327e9"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/GatewayHealth.test.tsx",
+      "sha256": "7f482cd9e5dfc94dc36c68c4620835c9e6a0b40478fbe867f2c4b3ea182bc832"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/GitDeployments.test.tsx",
+      "sha256": "ad8fb7041f221951e9217c969a496529a9c999650810b09bf30c241c95344292"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/Metering.test.tsx",
+      "sha256": "9e6b88ecbab34f28ad45ee2b1d3f948d0b079dd214d08a43bf5352efbe911fcf"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/OperationProgress.test.tsx",
+      "sha256": "e508f7ec8abe0b3ddb1efac621026957cc406b9d25e9b006cb1da2db71664972"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/Projects.test.tsx",
+      "sha256": "134640eab6efc16337d13f0ed7877635d647e2414b3fdbc9896bf555a1243c68"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/Registry.test.tsx",
+      "sha256": "a61e79b22cd53a26209b145e30d8e06f3cbc4c77f2446dc44969d2d3fb5f84d4"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/RegistryCleanup.test.tsx",
+      "sha256": "34e72867b7bd2822387e3d85828ea051ad203a230f96326c72d4b902bbf4bbd2"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/ResourceDetails.test.tsx",
+      "sha256": "ad300b1b0ec1e608839f55a722575ab48c450de268ed7dc05ad6ee1142bcd5af"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/ResourceDetails.tsx",
+      "sha256": "bd3eabed48282e197ca20363c2d3e2727d94d6c1aea580097349080c71ecc7d6"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/RetainedLogs.test.tsx",
+      "sha256": "46b6ede09908f193d7ecc5b804b4ebf14bf9fa7fc8ecddd13cb03d5f65748331"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/Runners.test.tsx",
+      "sha256": "eeaaaa6e8ba91478cacd5073c5a391887431f8c4372139e14a44bc3165a2cd3b"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/ServicesPanel.tsx",
+      "sha256": "a3236064a9fb310177df6478e0f065460ab85266806ccbb28edbf20932897c7a"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/TenantRunners.test.tsx",
+      "sha256": "e9d29e1fc68650d23a9efc99aed34e338c0c1633025067989bd78319dd01b53f"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/UsagePanel.tsx",
+      "sha256": "8251a296b1576aae4f124b9b9d75428d30eaf2c87b02a2686f608669016bb32a"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/VirtualMachines.test.tsx",
+      "sha256": "a4adef341a6c2fd6122f160d9c4c376f382f9b1bd324828a5c333c64ce5c2636"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/Artifacts.tsx",
+      "sha256": "a7625a27a00ef250daa68050440d0be8f1b3fe2f96c24d4166b80e3cd7a59419"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/CloudConsole.tsx",
+      "sha256": "c43d2d215238ef3a97885053c6c36a74009efbcb093c16f58b7cb39cf5fb8321"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/CloudLayout.tsx",
+      "sha256": "d329972f798cd8b5c451b2245b5d5d277b4c10b703f97299d73ddf5e172f8e3c"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/Diagnostics.tsx",
+      "sha256": "f0d143397137b1d8f7612ade6590dd9033437876c4e586eaf23a1ec28cd6e17c"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/EnvironmentBudgets.tsx",
+      "sha256": "3660ee250771a89ca68c8fa7d009fd193091f14c8bce39541fd2997707ea684d"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/GatewayHealth.tsx",
+      "sha256": "37c74da1705faa05347d632866756f1ebbfdd031ed045b514f25c4d3afa35870"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/GitDeployments.tsx",
+      "sha256": "76a95b2452ebbec2311d43d644f3bd1dfc78bb7040658b4dfead583e0319e0fd"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/Help.tsx",
+      "sha256": "17d64afd9201cdce7a9356827415ac8de3032bc343e2d5e32a05c6852993831b"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/IdentityInventory.tsx",
+      "sha256": "2a6ed18fe385405781f3855ea0f59429ffccacb764d0bc7898f9e7cae94e8b0e"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/InfrastructureMap.tsx",
+      "sha256": "49f3768adc7bdc511dd56a22bdc2b6ebc5066d8e0bdb5a0e459641feeb4afa29"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/Maintenance.tsx",
+      "sha256": "fd63deac83a2cad74386ce0c15427b06725763ae088b73e0b2dfdff84c46c68b"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/Metering.tsx",
+      "sha256": "eb324931c5c5520fffa5ae37bec0a4fc42d9608c5629e9adc727396fa453bbb0"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/Networking.tsx",
+      "sha256": "cce19b50937e07a2549a46499cd597707ed6c041fc072e545e258fbd2d88b3eb"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/OperationProgress.tsx",
+      "sha256": "7ef675a6714342b8f6a777649ef4592b998daa2bb2993a4c3c9b6f3eacb27012"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/OperationalHealth.tsx",
+      "sha256": "00742f6444d3426f7e00c77b67a7217616fd12d4c0e95ccfc0aea11bdd617484"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/PlatformActivity.tsx",
+      "sha256": "ff9b416eba1a75531e5f391ca661604f4c756b9fc81995d695dca02fe6c39c80"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/PlatformAlerts.tsx",
+      "sha256": "c2a8f8de68d3d24c3ecab596fb451eaed8943fa243a89ae9a9414a94a1efeda0"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/PlatformInventory.tsx",
+      "sha256": "22c7776e34001291e8d3d6009e5cc948ca0c168cbb4b20029e5e99b5d1bdbd71"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/PlatformRemoteAccess.tsx",
+      "sha256": "1896d17971a7c6b6596c236a50be2911aa8de6a90a1d649b65524e0d53798732"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/ProjectMap.test.tsx",
+      "sha256": "3c780f16969d076d4cd34b4eb870da8685864d097a6f6d7467a4e435a63b4408"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/ProjectMap.tsx",
+      "sha256": "576ec2fc7fd6779f37948f6e387455988d7ab13299f3717c28e6a92adc269094"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/Projects.tsx",
+      "sha256": "932599f93ff7793a9b9dbda33c7fcf408efaef1bcad41329c1a22a0724820284"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/QuotaEditor.tsx",
+      "sha256": "6d08f1fc1a009883d7a4542651fc24120ff2d78c68b21e3a6767dae77b50f88b"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/Registry.tsx",
+      "sha256": "150365a5577b343157e608f664bdcdc7b86cc29b889110eebc80bd49c078499c"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/RegistryCleanup.tsx",
+      "sha256": "c55b994dfd7a7e254047b5c46396bca3b5bc2c3d3121ae6f0efd4796780aff75"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/RegistryImages.tsx",
+      "sha256": "556e3709dbf0106e72869c866fb47431b9b0add7732c9a3d3807735a245cc399"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/RemoteAccess.test.tsx",
+      "sha256": "b42522a5382f6d98ee5a795a09aae32c0fae51dd2d7b3c63334ab928f171c6e6"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/RemoteAccess.tsx",
+      "sha256": "ca6106cfbb8797baa4b96c036ba2bf959cbe36b65e0cf96605e36be833687131"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/ResourceForm.test.tsx",
+      "sha256": "df7be2102a232eb99def18f61db52cc37dd74208953420703b2578a221bc93f1"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/ResourceForm.tsx",
+      "sha256": "5fd3332e0218bb8dda1d8f755e71e1270f519afde1016a65984c13b04cfc97ef"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/ResourceInspection.tsx",
+      "sha256": "0ff511f8f216f39f2ed53a7637828abe160723f14d08d6b45cc9e639b44e0928"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/RetainedLogs.tsx",
+      "sha256": "fa294d30b7f71d0e4670444976b3ec2f2416fbeb1d66e85a634daaa7fa98eaf6"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/RunnerArtifacts.tsx",
+      "sha256": "3e5d1d2411a5be78a99deb4f6b7d10326ec5bad90f6c20d4d8056ed4cac3e463"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/Runners.tsx",
+      "sha256": "5e6e0c4b7a7e6a4796ab70645f0dae005614df4cc85fe8d920a93bccf2207687"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/TenantRunners.tsx",
+      "sha256": "683a57b9c84c9f9d78b165e4729c1ecf3592172bf15f1bba895480bc8cd37aba"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/VirtualMachines.test.tsx",
+      "sha256": "da9b6d23c1ae3fff0df45be538e62653d41f4d8bc6670a78abc9f3c9d3f201c2"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/VirtualMachines.tsx",
+      "sha256": "ff841a4f77b752b2d29816d6f946e7c1d77bf95636948a36c66f223f94aaa9cc"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/WorkspaceTeam.tsx",
+      "sha256": "3c2ef64fccc156761e9612d14bd809e49717d8676de9daf5ec9b2647913bef4b"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/api.ts",
+      "sha256": "3da95a81c070f7f2b118764f2ce689321fd53f66cb988a7e84cf592a81317e4c"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/console.css",
+      "sha256": "98ce603fd01ba2c8d2e48bf78a7e0772525ea30a07e3d4fa5f14f4748f41d5c3"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/model.ts",
+      "sha256": "888521946d30724e3de2d2d48d9954073f3b097df77d993990a62f139e0f28c3"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/response.ts",
+      "sha256": "63ed8061cc97b11152048de607e9fddf3ac6110453658dfa5682a159df4a597a"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/topology.css",
+      "sha256": "90400b8db794b6d350a4e2b7593278d01d457ba4fdc0706652a33eeb7cc35bf8"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/types.ts",
+      "sha256": "789ec466f0f6c416858b18cd4f0a3216eef684ae8b7398c18615a5b219dd37bb"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/console/ui.tsx",
+      "sha256": "78f282c8cea3dc4633433b640f3928a48be48c4697f5b9e3978231ab72a315f4"
+    },
+    {
+      "path": "portal/packages/app/src/cloud/signin.css",
+      "sha256": "41d5f779df74aad2cc02a8c2972a0904052d4dfc95545a8b51c1602434f24a6c"
+    },
+    {
+      "path": "portal/packages/app/src/index.tsx",
+      "sha256": "fcab176f7454c62627efde5df1586b32efb7b494100d656496a4d2ad406aa81a"
+    },
+    {
+      "path": "portal/packages/app/src/modules/home/homeModule.tsx",
+      "sha256": "ac773de1442236752944a28b919c6869f83f051f86f46632146c5dbc0a759550"
+    },
+    {
+      "path": "portal/packages/app/src/modules/home/index.ts",
+      "sha256": "9a58bd521ade3c86a6f28c82278149b53aebec3a7f0d77d1d9b154a1905edd17"
+    },
+    {
+      "path": "portal/packages/app/src/modules/nav/LogoFull.tsx",
+      "sha256": "b7aa1836bd721700d1e567304cc4f183d9642bff6ce24c179bae270d43c34fe9"
+    },
+    {
+      "path": "portal/packages/app/src/modules/nav/LogoIcon.tsx",
+      "sha256": "38247e5ba9246477f45fb1404e25cdf70d5e8b53cc654b421b5bebe5f43e8c80"
+    },
+    {
+      "path": "portal/packages/app/src/modules/nav/Sidebar.test.tsx",
+      "sha256": "a42d2d4ff67f0e6682907de98a2ef6076fdf5c86f7e31c7f226106dc62e88fd7"
+    },
+    {
+      "path": "portal/packages/app/src/modules/nav/Sidebar.tsx",
+      "sha256": "af9731016eaa3ccf5b11915e76b95a023ce495f92fcecb1d2e42e39c42c3be33"
+    },
+    {
+      "path": "portal/packages/app/src/modules/nav/SidebarLogo.tsx",
+      "sha256": "1e402228649f7a81e639a2dece119360488d8b9da44330abd1ad7f171c3875a5"
+    },
+    {
+      "path": "portal/packages/app/src/modules/nav/index.ts",
+      "sha256": "55eebf7ea491a71092de48454b455156b71231bcd91a3690eea9f6a47b1e38b1"
+    },
+    {
+      "path": "portal/packages/app/src/setupTests.ts",
+      "sha256": "a46d66851af2c056e805fdd574bf5ec3adb1181c43c5e41f0a1c592e338afe64"
+    },
+    {
+      "path": "portal/packages/backend/.eslintrc.js",
+      "sha256": "f61f7acd416391f3b9a42125f08667029b3b6ac1afc4996fbc34c06d4fc4565d"
+    },
+    {
+      "path": "portal/packages/backend/Dockerfile",
+      "sha256": "b4318b6466b59106c755cd845978620dddd88b3500463a70f200424bb72262ca"
+    },
+    {
+      "path": "portal/packages/backend/package.json",
+      "sha256": "df114f86b7edc00ebcb3873d1175863ddb750c9830b41917806ff4d7dcb868ad"
+    },
+    {
+      "path": "portal/packages/backend/src/auth.ts",
+      "sha256": "1fc97bec157095892b00ee816da867e19442d697d9405b892255205ed0b130c8"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/alerts.ts",
+      "sha256": "50d5a70a637b12ef185cf188d1483316c0611108548eed0861394a20339117a7"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/artifacts.ts",
+      "sha256": "7bb49296d62be1313278aee19922f28a8f60fa36379fd8704042ae9b797a8570"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/bootstrap.ts",
+      "sha256": "dfed31f8521cae764fb75fa6a07e456f38137926da77e9c8aa7e0ca8fd987ed2"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/budget-model.ts",
+      "sha256": "1fef1931bbc7720bb7300e1976809b92a5b917b2a22854f71560e531ecfbf4fa"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/budgets.ts",
+      "sha256": "360aa9149e14b28b5f4bde5785d884474f4bb26ad145cb3c2029d52432984cee"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/ci-artifacts.ts",
+      "sha256": "d9b74f8bf821f2301c5fbf7887ed1b786749ea3adb549a04d193faaafebac668"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/diagnostics.ts",
+      "sha256": "fae27ae48b94217fb00b07290959a35c5497934246364d8182e674c649e18d7b"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/gateway.ts",
+      "sha256": "5e9ff72e8bb42ce47f2d31329b64cd57501c0bff44594f9ff08290928d1b432e"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/git-deployments.ts",
+      "sha256": "1214af12271b0b7c08b7fd9b654c06515556f177d6840cddd4f3529453892b1c"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/git.ts",
+      "sha256": "b6a4273d0749bfb3de2d007a3676865577469d46f5bfd60ae03f874f2dd0a2f6"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/identities.ts",
+      "sha256": "6e1ec1fa929d5b630e8b9fc2ec05d038565230cd8fb45550cf927e96d7d95a2e"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/index.ts",
+      "sha256": "a5e0ec5eaec5ca982c72ad2ec35f6f3e4e439cc855371904c54ff7510056d94e"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/inventory.ts",
+      "sha256": "dbf21c3cd567b0426bb4b974897f7b082da793ab975eca399853cc1f4c0d91ff"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/kubernetes.ts",
+      "sha256": "cc69393093823fcfe65d1b09400a5f1633a63cd8452998cf2dcbd843f9c7c473"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/logs.ts",
+      "sha256": "afd93f1f510aafb582a27ff617f5d8e6762696c2e8d92310ecdb6a3eda29876f"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/maintenance.ts",
+      "sha256": "1653270be65a585cdace4aef457efae545b9130bb602e692de1002260f243c30"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/model.ts",
+      "sha256": "3a235abae022e66cf8c7a02f8a20ce3cbced6d4b4e52c2be409ec5cf6f26b6c7"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/network-controls.ts",
+      "sha256": "c504b98769112007123a0eacc541a6f1f900db9a89e18a0a2b63488354264eba"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/operational-health.ts",
+      "sha256": "f7353fa891f178b1965f6a73705f6859ded790759fa96998ebeb1048173d553d"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/project-inventory.ts",
+      "sha256": "c14d0ab0aee4b41de543648ab5654170d0034d6866c26ffe8ca49789deb215ad"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/public-operation.ts",
+      "sha256": "394b1c02f3007256b4d4875c38521a6d3108b6415688bd31f1718f20832159b1"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/quotas.ts",
+      "sha256": "b35dfc235a61ca6273383a6f14ca06675b302e1c796db4d3a29caa869d9713c1"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/recovery-health.ts",
+      "sha256": "e02387afff573eb837099f8d794a1d9a3d099fa2fd974bb744f9b3ea0797fb1b"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/registry-cleanup.ts",
+      "sha256": "99e3003cb2ad4dada0cbcf2468c7357c2a49e1e89cf328b6dc83dc809cdb65c9"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/registry-scope.ts",
+      "sha256": "e821187f09883f542962a73811f968b9aed541a33c4308531cb637c450ba14bc"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/registry.ts",
+      "sha256": "f22102189f68ed86b00aa062a443ff185e5bf80c6eeb06c4e8422edf5e546e0c"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/remote-access.ts",
+      "sha256": "b925324d561a71c2ecb497324a73a4739ca195ab5b33b86b8f5ab6c3b837594a"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/runner-github.ts",
+      "sha256": "e3b709fc319a09703ada78aacbcb77000cec3e3bbdd27be40519ad427af22f2b"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/runners.ts",
+      "sha256": "44d7f8b7667396474f6de7b3156b95ada3ee83ed179dd4acaa2bb7622f894a4d"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/services.ts",
+      "sha256": "7dc076ad3373ec1cff85913fc0bd3352b8b1d851de84136fbb462af68fb4b419"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/store.ts",
+      "sha256": "42e9789c3c35261b54656e4bcb67212ddbb586a75d94d89f8ff028d813524892"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/telemetry.ts",
+      "sha256": "77bc130430647394e79ecc298d212dd239ce7ccb99ca64b44c5364e9a86c1aeb"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/templates.ts",
+      "sha256": "f87015db1c7b34dc26f89c6c88beb3caa7d30ad753286483bc2e84e63045cd70"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/tenant-flux-assets.ts",
+      "sha256": "200c2f36d36fe0f376893ef3a7a13619c3c52696db653deb1c53cb46512a781f"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/tenant-runners.ts",
+      "sha256": "bd6ac2d019ea4a108d9741d23990130b1f38d4a3f6f673de611b48f96403a025"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/usage.ts",
+      "sha256": "5c4f1987f9289c273be35713d13aeb777a58fb2dcfda5909deaeb72a04e5f582"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/virtual-machines.ts",
+      "sha256": "96daba701cad96161b21f7da1f8584c65d1d3cb5600e597ead06cac6ce3c92f4"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/worker.ts",
+      "sha256": "d8d42eece862338daad89957dbb76f2683561b162f148a095493d36b54549e20"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/workloads.ts",
+      "sha256": "ea8ff1fdacb8c28698743ec94acc3bd90083c72df7f26b17e62912f2348a8331"
+    },
+    {
+      "path": "portal/packages/backend/src/cloud/workspaces.ts",
+      "sha256": "4c96bb4e77cb3f3d196d05baa3ae7892a4ef00001c83613a6d1f71d8295a0f3c"
+    },
+    {
+      "path": "portal/packages/backend/src/identity.test.ts",
+      "sha256": "66095e2d12c974bd4aa842aa76534ea8eb0ce03df93e712dd479975d2cd917c9"
+    },
+    {
+      "path": "portal/packages/backend/src/identity.ts",
+      "sha256": "4c28f0f4f9fbd5687ccbb96767ff50b5d2c576eb70bb45dd3bd4584553e4d0f2"
+    },
+    {
+      "path": "portal/packages/backend/src/index.ts",
+      "sha256": "7361ea76a4c4e6f9bf62b29a8b0ae683c2bf23ab1b43338fcf93106811fce107"
+    },
+    {
+      "path": "portal/packages/backend/src/oidcInitialization.ts",
+      "sha256": "9d723cdb71a85b598d5f3dda446146d1908a9057fe96982ab43337ca1c022afb"
+    },
+    {
+      "path": "portal/packages/backend/src/permissions.ts",
+      "sha256": "c7733f37eacc43ca406f3847e59cbd773cf95b74791946f148b56582ed69e654"
+    },
+    {
+      "path": "portal/playwright.config.ts",
+      "sha256": "9e1a2328f5a67e14fab8f2683473cd6bdede9de06cb9eaf88c52c15464f556f6"
+    },
+    {
+      "path": "portal/tests/cloud-alerts.test.mjs",
+      "sha256": "0df56c6b7ef03e86c88d0c713c12de6dac0d062c354a073d90977626ce976957"
+    },
+    {
+      "path": "portal/tests/cloud-artifacts.test.mjs",
+      "sha256": "861bf4106fa89b27e201e3703303adb2e0e34ed14daa712550abdae46ed514a2"
+    },
+    {
+      "path": "portal/tests/cloud-bootstrap.test.mjs",
+      "sha256": "a55b6999cb26bedc66c36789d08a5f984fadf154fb8a3e9680961fa77caff3a5"
+    },
+    {
+      "path": "portal/tests/cloud-budgets.test.mjs",
+      "sha256": "077fedc353707f501feb23a7bed9585e58e2e689937f07955a945cc66312ca52"
+    },
+    {
+      "path": "portal/tests/cloud-ci-artifacts.test.mjs",
+      "sha256": "f893b698bbb987027163400b2b86b4b14e4e4cdc31d34ec3dc907c74842565f9"
+    },
+    {
+      "path": "portal/tests/cloud-diagnostics.test.mjs",
+      "sha256": "ec76d6937a48f851996f41270d07b72924b26cf166c450aabedacfd4cec4a477"
+    },
+    {
+      "path": "portal/tests/cloud-gateway.test.mjs",
+      "sha256": "382da5f7558b56cfb29b705211b5eefe78ff8107af027f76246fc5bace46bf56"
+    },
+    {
+      "path": "portal/tests/cloud-git-deployments.test.mjs",
+      "sha256": "40b97ce6a0f945ed3d828b0466f5fbf77f032b1280e88c5f2b483b9d791e3f44"
+    },
+    {
+      "path": "portal/tests/cloud-identities.test.mjs",
+      "sha256": "93ce7337a7491a3cc3d56cdd6f616366c60b72c1b8528715a5e168bffb1012cb"
+    },
+    {
+      "path": "portal/tests/cloud-inventory.test.mjs",
+      "sha256": "4a3229c59ee36b738b15ef44101b509e1f650e437a9ba58a40306374fd743cbe"
+    },
+    {
+      "path": "portal/tests/cloud-kubernetes.test.mjs",
+      "sha256": "0a371535ec14233c982d4b9db0c37b40e2ec070d1b187242ee4a1c72f71a0574"
+    },
+    {
+      "path": "portal/tests/cloud-logs.test.mjs",
+      "sha256": "e82ec9a8de8310805e6dc5efa19f28abef4179aa1741337d4f40a3677e5ded0f"
+    },
+    {
+      "path": "portal/tests/cloud-maintenance.test.mjs",
+      "sha256": "ef3134a35f947c6306e2541501c7dc04a27bc21309ac5f81970cfb435fb2af81"
+    },
+    {
+      "path": "portal/tests/cloud-model.test.mjs",
+      "sha256": "9729600edb3a060051494b1a2e560616fac32754754d763adfb9aa0a860b9e27"
+    },
+    {
+      "path": "portal/tests/cloud-network-controls.test.mjs",
+      "sha256": "eddcfebb10104e61fd0ca55ee726a76ec8a18f6afd93ae7c156282000dfe2355"
+    },
+    {
+      "path": "portal/tests/cloud-operational-health.test.mjs",
+      "sha256": "e5df9aec8609d53384e40ff7f044812b89b9e6d4b9261c6efca639b63c5ba524"
+    },
+    {
+      "path": "portal/tests/cloud-project-inventory.test.mjs",
+      "sha256": "fe1d80dadcbcd521b47f71abc502b9d255983c3ce23e77847893fad4a454d63d"
+    },
+    {
+      "path": "portal/tests/cloud-quotas.test.mjs",
+      "sha256": "939ed72133ac0442fb3c48b043452a205a1f771e3b283212214f1f89f18b6a00"
+    },
+    {
+      "path": "portal/tests/cloud-recovery-health.test.mjs",
+      "sha256": "c67f64a58e8eae54166fa6fb4d08ce4311fbd5d3f483f761c1535bef692b3c92"
+    },
+    {
+      "path": "portal/tests/cloud-registry-cleanup.test.mjs",
+      "sha256": "5eff80b50d07710a289f0389c45cbeb9b25d5cef57eebd62bea4a0706324eef8"
+    },
+    {
+      "path": "portal/tests/cloud-registry.test.mjs",
+      "sha256": "335432b9644c51133c9792b4e0965363bc78ef7ba1c81075e8e8ebd39d850b25"
+    },
+    {
+      "path": "portal/tests/cloud-remote-access.test.mjs",
+      "sha256": "204677cea14188d6d9f6faccf028ed9fcb358f30e99b8a9e3373ff9312bc9afe"
+    },
+    {
+      "path": "portal/tests/cloud-runners.test.mjs",
+      "sha256": "218d0831d027fcb2501cfe53e3ad98b80c649dbc159f50a33056a0a4a93e4b12"
+    },
+    {
+      "path": "portal/tests/cloud-services.test.mjs",
+      "sha256": "9b76434f3939ae3a9dc9b86d1c259596385b622e68e7fa24b774cd9b7716c8b2"
+    },
+    {
+      "path": "portal/tests/cloud-store.test.mjs",
+      "sha256": "69166a8499aa0345e2ca3a51eb342de66ec1c3a5fbd8044f90dade176584f539"
+    },
+    {
+      "path": "portal/tests/cloud-telemetry.test.mjs",
+      "sha256": "48164a01333720063c7e55b91a4e146157c98f516fb7b1800bdb2246e7384b2a"
+    },
+    {
+      "path": "portal/tests/cloud-tenant-runners.test.mjs",
+      "sha256": "7af0e257a824dacf741e63ac6cb06e7ce52919d876cef80e29161a982f2ce021"
+    },
+    {
+      "path": "portal/tests/cloud-usage.test.mjs",
+      "sha256": "5dba9b5e38e15a641f8802ad36b042602fed420c028396821fa68b38ff5f11ad"
+    },
+    {
+      "path": "portal/tests/cloud-virtual-machines.test.mjs",
+      "sha256": "0f42b86654069623028b925b6fdc5474e956d313c9e62a617cad2b1fb6319f2a"
+    },
+    {
+      "path": "portal/tests/cloud-worker.test.mjs",
+      "sha256": "0a89fc51e19d77c0064b9eb2127ff40d70ac349e8b22326b5996cf515c9c2840"
+    },
+    {
+      "path": "portal/tests/cloud-workloads.test.mjs",
+      "sha256": "92e32c031f3af9dcad7c924586746218b5e04d7616975aa83902e380e1aef43a"
+    },
+    {
+      "path": "portal/tests/cloud-workspaces.test.mjs",
+      "sha256": "524cecd2a89f769458a3dfec5c6adda8ccc584ceb3ebf141be69aec3428523e2"
+    },
+    {
+      "path": "portal/tests/oidc-initialization.test.mjs",
+      "sha256": "ee3336bac9bca3ff70f2779661945b7fcfa30d8cb99abe59a3e46dde9728961b"
+    },
+    {
+      "path": "portal/tests/source-hooks.mjs",
+      "sha256": "5f0dc965e2e232dcc79aa782023f677048ba2ef72d87119056ec373b41f842a9"
+    },
+    {
+      "path": "portal/tsconfig.json",
+      "sha256": "c34c724f2d0ff9807d816140efa6cde9842441ef8c574134955749e19f1b2382"
+    },
+    {
+      "path": "portal/yarn.lock",
+      "sha256": "0266c434e66f30bd0e59694874bcaeae01561be80c9f021d1c2d76fab1d3794b"
+    },
+    {
+      "path": "scripts/check-commit-message.py",
+      "sha256": "3094d482fcb55ca54b4488dec8a74c32f9c553b30aeb83b9fe51e46191555200"
+    },
+    {
+      "path": "talos/patches/cilium-prerequisites.yaml",
+      "sha256": "4eeeaa862d738e85ff90d014e19c23f7ed74183a7dcd29b643a32b364f3bef0e"
+    },
+    {
+      "path": "talos/patches/physical-local-storage.yaml",
+      "sha256": "3a9dc39e170fcd1c9df0add6874f10a2d71712f00aca0677d9977dddb3a2e015"
+    },
+    {
+      "path": "talos/physical/cilium.yaml",
+      "sha256": "0851b65df6562a06ccd245748c47fae09fb5e1063abb18a0213f7ed77328fc30"
+    },
+    {
+      "path": "talos/physical/kubelet-node-ip.yaml",
+      "sha256": "9354d1de25f055dd6927eaf4364d5596ea0b8e3880379810682e7defa8dc061d"
+    },
+    {
+      "path": "talos/physical/kubelet-serving-tls.yaml",
+      "sha256": "0d68d33aae9fc45d44f024eee03f390aaedf4365aebdab98e3a0df8726d98e52"
+    }
+  ]
+}

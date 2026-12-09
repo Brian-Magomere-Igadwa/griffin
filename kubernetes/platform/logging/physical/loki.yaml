@@ -1,0 +1,47 @@
+auth_enabled: false
+server:
+  http_listen_port: 3100
+common:
+  path_prefix: /var/loki
+  replication_factor: 1
+  ring:
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: inmemory
+schema_config:
+  configs:
+    - from: '2026-10-01'
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+storage_config:
+  filesystem:
+    directory: /var/loki/chunks
+compactor:
+  working_directory: /var/loki/retention
+  retention_enabled: true
+  retention_delete_delay: 1h
+  retention_delete_worker_count: 2
+  delete_request_store: filesystem
+limits_config:
+  retention_period: 24h
+  ingestion_rate_mb: 0.025
+  ingestion_burst_size_mb: 1
+  per_stream_rate_limit: 16KB
+  per_stream_rate_limit_burst: 64KB
+  max_line_size: 16KB
+  max_line_size_truncate: true
+  max_global_streams_per_user: 1000
+  max_entries_limit_per_query: 500
+  max_query_parallelism: 2
+  query_timeout: 15s
+  max_query_length: 25h
+  reject_old_samples: true
+  reject_old_samples_max_age: 24h
+querier:
+  max_concurrent: 2
+analytics:
+  reporting_enabled: false

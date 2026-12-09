@@ -1,0 +1,49 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: physical-storage
+  namespace: argocd
+  annotations:
+    homelab-cloud/managed-by-root: "true"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/rancher/local-path-provisioner.git
+    targetRevision: v0.0.37
+    path: deploy/chart/local-path-provisioner
+    helm:
+      releaseName: local-path-provisioner
+      valuesObject:
+        storageClass:
+          create: true
+          name: local-path
+          defaultClass: true
+          defaultVolumeType: local
+          reclaimPolicy: Retain
+        nodePathMap:
+          - node: control-plane-1
+            paths:
+              - /var/mnt/local-path-provisioner
+          - node: worker-node-1
+            paths:
+              - /var/mnt/local-path-provisioner
+          - node: DEFAULT_PATH_FOR_NON_LISTED_NODES
+            paths: []
+        resources:
+          requests:
+            cpu: 25m
+            memory: 64Mi
+          limits:
+            memory: 128Mi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: local-path-storage
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: privileged
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,25 @@
+Griffin source: Apache License 2.0; see LICENSE and NOTICE.
+
+Vendored manifest sources:
+- KubeVirt v1.9.1
+  kubernetes/platform/compute/operator/upstream-v1.9.1.yaml
+  https://github.com/kubevirt/kubevirt/tree/v1.9.1
+  Apache-2.0; license text: kubevirt.txt
+- Containerized Data Importer v1.66.1
+  kubernetes/platform/compute/importer/upstream-v1.66.1.yaml
+  https://github.com/kubevirt/containerized-data-importer/tree/v1.66.1
+  Apache-2.0; license text: containerized-data-importer.txt
+- Metrics Server v0.9.0
+  kubernetes/platform/metrics/physical/upstream.yaml
+  https://github.com/kubernetes-sigs/metrics-server/tree/v0.9.0
+  Apache-2.0; license text: metrics-server.txt
+
+The portal is built on Backstage and dependencies declared in its package manifests
+and lockfile. Package and container dependencies retain their own licenses/notices.
+The repository contains source and reference manifests, not a redistribution of
+all referenced container images. Review the resolved dependency notices before
+publishing prebuilt bundles or container images. Product names identify their
+respective projects; no endorsement is implied.
+
+The technology-stack graphic uses original line icons. Demo screenshots contain
+fictional data and are derived from Griffin's included interface preview.

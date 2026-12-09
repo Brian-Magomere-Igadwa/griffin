@@ -1,0 +1,5 @@
+# Request cluster-CA-signed serving certificates; approve only validated node CSRs.
+machine:
+  kubelet:
+    extraConfig:
+      serverTLSBootstrap: true

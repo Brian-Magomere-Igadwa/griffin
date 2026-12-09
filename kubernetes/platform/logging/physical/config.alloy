@@ -1,0 +1,45 @@
+logging {
+  level = "warn"
+}
+discovery.kubernetes "pods" {
+  role = "pod"
+}
+discovery.relabel "logs" {
+  targets = discovery.kubernetes.pods.targets
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    regex = "kube-system|argocd|physical-portal|physical-authentik|traefik|local-path-storage|physical-observability|physical-monitoring|physical-registry|physical-dns|cert-manager|physical-runners|physical-runner-system|physical-tenant-runners|physical-tenant-runner-system|tenant-[a-f0-9]{32}"
+    action = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_homelab_cloud_application_id"]
+    regex = "(.+)"
+    target_label = "resource_id"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_homelab_cloud_service_id"]
+    regex = "(.+)"
+    target_label = "resource_id"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label = "namespace"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label = "pod"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_name"]
+    target_label = "container"
+  }
+}
+loki.source.kubernetes "pods" {
+  targets = discovery.relabel.logs.output
+  forward_to = [loki.write.local.receiver]
+}
+loki.write "local" {
+  endpoint {
+    url = "http://loki.physical-observability.svc:3100/loki/api/v1/push"
+  }
+}

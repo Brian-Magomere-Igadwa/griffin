@@ -1,0 +1,64 @@
+# Harbor chart 1.19.4 / application 2.15.4. Private values are generated outside Git.
+expose:
+  type: ingress
+  tls: { enabled: true, certSource: none }
+  ingress:
+    className: traefik
+    hosts: { core: registry.homelab.infra }
+    annotations:
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+      traefik.ingress.kubernetes.io/router.tls: "true"
+externalURL: https://registry.homelab.infra
+updateStrategy: { type: Recreate }
+persistence:
+  resourcePolicy: keep
+  persistentVolumeClaim:
+    registry: { storageClass: local-path, size: 5Gi }
+    jobservice:
+      jobLog: { storageClass: local-path, size: 1Gi }
+    database: { storageClass: local-path, size: 1Gi }
+    redis: { storageClass: local-path, size: 1Gi }
+    trivy: { storageClass: local-path, size: 5Gi }
+trivy:
+  enabled: true
+  timeout: 10m0s
+  resources:
+    requests: { cpu: 200m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }
+portal:
+  resources:
+    requests: { cpu: 20m, memory: 32Mi }
+    limits: { memory: 128Mi }
+core:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 512Mi }
+jobservice:
+  maxJobWorkers: 2
+  resources:
+    requests: { cpu: 20m, memory: 64Mi }
+    limits: { memory: 256Mi }
+registry:
+  registry:
+    resources:
+      requests: { cpu: 20m, memory: 64Mi }
+      limits: { memory: 256Mi }
+  controller:
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+      limits: { memory: 128Mi }
+database:
+  maxIdleConns: 10
+  maxOpenConns: 50
+  internal:
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits: { memory: 512Mi }
+redis:
+  internal:
+    resources:
+      requests: { cpu: 20m, memory: 32Mi }
+      limits: { memory: 128Mi }
+metrics: { enabled: true }
+
+caBundleSecretName: homelab-root-ca

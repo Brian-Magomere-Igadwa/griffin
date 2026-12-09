@@ -1,0 +1,65 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: griffin-argocd
+  labels: { release: griffin }
+spec:
+  namespaceSelector: { matchNames: [argocd] }
+  selector:
+    matchLabels: { app.kubernetes.io/part-of: argocd }
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [argocd-metrics, argocd-repo-server, argocd-server-metrics]
+  endpoints: [{ port: metrics, interval: 30s }]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: griffin-cert-manager
+  labels: { release: griffin }
+spec:
+  namespaceSelector: { matchNames: [cert-manager] }
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cert-manager
+      app.kubernetes.io/component: controller
+  endpoints: [{ port: http-metrics, interval: 30s }]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: griffin-platform
+  labels: { release: griffin }
+spec:
+  groups:
+    - name: griffin-platform
+      rules:
+        - alert: GriffinGitOpsUnhealthy
+          expr: argocd_app_info{health_status!="Healthy"} == 1
+          for: 10m
+          labels: { severity: warning }
+          annotations:
+            summary: "GitOps application {{ $labels.name }} is not healthy"
+            description: "Inspect its health, sync conditions and owned workload logs in Argo CD."
+        - alert: GriffinGitOpsOutOfSync
+          expr: argocd_app_info{sync_status!="Synced"} == 1
+          for: 15m
+          labels: { severity: warning }
+          annotations:
+            summary: "GitOps application {{ $labels.name }} remains out of sync"
+            description: "Inspect repository access, manifest generation and sync results before changing live resources."
+        - alert: GriffinCertificateExpiring
+          expr: certmanager_certificate_expiration_timestamp_seconds - time() < 14 * 86400
+          for: 10m
+          labels: { severity: warning }
+          annotations:
+            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires within 14 days"
+            description: "Check certificate readiness, issuer health and renewal events in cert-manager."
+        - alert: GriffinCertificateNotReady
+          expr: certmanager_certificate_ready_status{condition="True"} == 0
+          for: 10m
+          labels: { severity: warning }
+          annotations:
+            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} is not ready"
+            description: "Inspect the Certificate and issuer events; retain TLS verification."

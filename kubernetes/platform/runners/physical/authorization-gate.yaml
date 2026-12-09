@@ -1,0 +1,44 @@
+# Default-deny compute outside explicit control-center repository/credential bindings.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: griffin-runner-repository-allowlist
+spec:
+  failurePolicy: Fail
+  paramKind:
+    apiVersion: v1
+    kind: ConfigMap
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [actions.github.com]
+        apiVersions: [v1alpha1]
+        operations: [CREATE, UPDATE]
+        resources: [autoscalingrunnersets]
+  validations:
+    - expression: >-
+        (oldObject != null && has(object.metadata.deletionTimestamp) && object.spec == oldObject.spec) ||
+        (object.metadata.namespace == 'physical-runners' &&
+         object.metadata.name == 'griffin-platform' &&
+         object.spec.githubConfigUrl == 'https://github.com/Brian-Magomere-Igadwa/griffin' &&
+         object.spec.githubConfigSecret == 'github-runner-app') ||
+        (object.metadata.namespace == 'physical-tenant-runners' &&
+         has(params.data) && object.metadata.name in params.data &&
+         params.data[object.metadata.name] ==
+           object.metadata.annotations['homelab-cloud/tenant-ref'] + '|' +
+           object.metadata.annotations['homelab-cloud/repository-id'] + '|' +
+           object.spec.githubConfigUrl + '|' + object.spec.githubConfigSecret &&
+         object.spec.githubConfigSecret == object.metadata.name + '-github')
+      message: "Runner allocation requires an explicit verified workspace, repository and credential binding."
+
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: griffin-runner-repository-allowlist
+spec:
+  policyName: griffin-runner-repository-allowlist
+  validationActions: [Deny]
+  paramRef:
+    name: runner-authorizations
+    namespace: physical-tenant-runners
+    parameterNotFoundAction: Deny

@@ -1,0 +1,60 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: griffin-tenant-runner-contract
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [actions.github.com]
+        apiVersions: [v1alpha1]
+        operations: [CREATE, UPDATE]
+        resources: [autoscalingrunnersets]
+  matchConditions:
+    - name: tenant-pools
+      expression: "object.metadata.namespace == 'physical-tenant-runners'"
+  validations:
+    - expression: >-
+        object.spec.minRunners == 0 && object.spec.maxRunners == 1 &&
+        object.spec.template.metadata.labels['homelab-cloud/runner-job'] == 'true' &&
+        object.spec.template.spec.activeDeadlineSeconds == 900 &&
+        object.spec.template.spec.automountServiceAccountToken == false &&
+        object.spec.template.spec.serviceAccountName == 'tenant-runner-no-permission' &&
+        object.spec.template.spec.securityContext.runAsNonRoot &&
+        object.spec.template.spec.securityContext.runAsUser == 1001 &&
+        object.spec.template.spec.securityContext.seccompProfile.type == 'RuntimeDefault' &&
+        (!has(object.spec.template.spec.hostNetwork) || !object.spec.template.spec.hostNetwork) &&
+        (!has(object.spec.template.spec.hostPID) || !object.spec.template.spec.hostPID) &&
+        (!has(object.spec.template.spec.hostIPC) || !object.spec.template.spec.hostIPC) &&
+        (!has(object.spec.template.spec.initContainers) || object.spec.template.spec.initContainers.size() == 0) &&
+        (!has(object.spec.template.spec.volumes) || object.spec.template.spec.volumes.size() == 0) &&
+        object.spec.template.spec.containers.size() == 1 &&
+        object.spec.template.spec.containers.all(c,
+          c.name == 'runner' &&
+          c.image == 'ghcr.io/actions/actions-runner:2.338.1' &&
+          c.command == ['/home/runner/run.sh'] &&
+          c.securityContext.allowPrivilegeEscalation == false &&
+          (!has(c.securityContext.runAsUser) || c.securityContext.runAsUser == 1001) &&
+          (!has(c.securityContext.runAsNonRoot) || c.securityContext.runAsNonRoot) &&
+          (!has(c.ports) || c.ports.all(p, !has(p.hostPort) || p.hostPort == 0)) &&
+          (!has(c.securityContext.privileged) || !c.securityContext.privileged) &&
+          c.securityContext.capabilities.drop.exists(cap, cap == 'ALL') &&
+          (!has(c.securityContext.capabilities.add) || c.securityContext.capabilities.add.size() == 0) &&
+          (!has(c.volumeMounts) || c.volumeMounts.size() == 0) &&
+          (!has(c.envFrom) || c.envFrom.size() == 0) &&
+          c.env.all(e, e.name == 'ACTIONS_RUNNER_REQUIRE_JOB_CONTAINER' && e.value == 'false' && !has(e.valueFrom)) &&
+          c.resources.requests['cpu'] == '250m' &&
+          c.resources.requests['memory'] == '256Mi' &&
+          c.resources.requests['ephemeral-storage'] == '1Gi' &&
+          c.resources.limits['cpu'] == '1' &&
+          c.resources.limits['memory'] == '1Gi' &&
+          c.resources.limits['ephemeral-storage'] == '2Gi')
+      message: "Tenant runners must keep the fixed bounded non-root job contract."
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: griffin-tenant-runner-contract
+spec:
+  policyName: griffin-tenant-runner-contract
+  validationActions: [Deny]

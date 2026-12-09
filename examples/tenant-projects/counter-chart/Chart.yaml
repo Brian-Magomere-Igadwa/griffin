@@ -1,0 +1,4 @@
+apiVersion: v2
+name: griffin-counter
+version: 0.1.0
+description: A tenant-owned web application and private Valkey cache

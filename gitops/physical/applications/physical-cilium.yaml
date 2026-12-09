@@ -1,0 +1,54 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: physical-cilium
+  namespace: argocd
+  annotations:
+    homelab-cloud/managed-by-root: "true"
+spec:
+  project: default
+  source:
+    repoURL: https://helm.cilium.io/
+    chart: cilium
+    targetRevision: 1.20.3
+    helm:
+      releaseName: cilium
+      valuesObject:
+        # Cilium 1.20.3, live Flannel migration only. Never use as final tenant policy state.
+        operator:
+          replicas: 1
+          unmanagedPodWatcher:
+            restart: true
+        kubeProxyReplacement: false
+        k8sServiceHost: localhost
+        k8sServicePort: 7445
+        routingMode: tunnel
+        tunnelProtocol: vxlan
+        tunnelPort: 8473
+        # Overlay on values-migration.yaml only after all pod sandboxes have migrated.
+        cni:
+          customConf: false
+          uninstall: false
+        ipam:
+          mode: cluster-pool
+          operator:
+            clusterPoolIPv4PodCIDRList: [10.245.0.0/16]
+            clusterPoolIPv4MaskSize: 24
+        policyEnforcementMode: default
+        bpf:
+          hostLegacyRouting: true
+        cgroup:
+          autoMount:
+            enabled: false
+          hostRoot: /sys/fs/cgroup
+        securityContext:
+          capabilities:
+            ciliumAgent: [CHOWN, KILL, NET_ADMIN, NET_RAW, IPC_LOCK, SYS_ADMIN, SYS_RESOURCE, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+            cleanCiliumState: [NET_ADMIN, SYS_ADMIN, SYS_RESOURCE]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

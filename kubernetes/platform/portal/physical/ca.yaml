@@ -1,0 +1,8 @@
+apiVersion: v1
+data:
+  ca.crt: |
+    REPLACE_WITH_YOUR_DEPLOYMENT_CERTIFICATE
+kind: ConfigMap
+metadata:
+  name: portal-local-ca
+  namespace: physical-portal

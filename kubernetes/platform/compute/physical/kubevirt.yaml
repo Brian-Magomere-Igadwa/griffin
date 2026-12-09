@@ -1,0 +1,28 @@
+apiVersion: kubevirt.io/v1
+kind: KubeVirt
+metadata:
+  name: kubevirt
+  namespace: kubevirt
+spec:
+  imageTag: v1.9.1
+  imagePullPolicy: IfNotPresent
+  infra:
+    replicas: 1
+    nodePlacement:
+      nodeSelector:
+        kubernetes.io/hostname: control-plane-1
+  workloads:
+    nodePlacement:
+      nodeSelector:
+        kubernetes.io/hostname: worker-node-1
+  configuration:
+    developerConfiguration:
+      useEmulation: false
+    network:
+      defaultNetworkInterface: masquerade
+      permitBridgeInterfaceOnPodNetwork: false
+    smbios:
+      manufacturer: Griffin
+      product: Griffin VM
+      family: Griffin
+  workloadUpdateStrategy: {}

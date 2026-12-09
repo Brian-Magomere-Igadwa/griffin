@@ -1,0 +1,122 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: physical-runners
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:Brian-Magomere-Igadwa/griffin.git
+    targetRevision: main
+    path: kubernetes/platform/runners/physical
+  destination:
+    { server: https://kubernetes.default.svc, namespace: physical-runners }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: physical-runner-controller
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: ghcr.io/actions/actions-runner-controller-charts
+    chart: gha-runner-scale-set-controller
+    targetRevision: 0.15.1
+    helm:
+      releaseName: arc
+      valuesObject:
+        serviceAccount: { name: arc-controller }
+        flags: { watchSingleNamespace: physical-runners, logLevel: info }
+        resources:
+          requests: { cpu: 20m, memory: 64Mi }
+          limits: { memory: 256Mi }
+  destination:
+    {
+      server: https://kubernetes.default.svc,
+      namespace: physical-runner-system,
+    }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: physical-platform-runners
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: ghcr.io/actions/actions-runner-controller-charts
+    chart: gha-runner-scale-set
+    targetRevision: 0.15.1
+    helm:
+      releaseName: griffin-platform
+      valuesObject:
+        githubConfigUrl: https://github.com/Brian-Magomere-Igadwa/griffin
+        githubConfigSecret: github-runner-app
+        runnerScaleSetName: griffin-platform
+        minRunners: 0
+        maxRunners: 1
+        controllerServiceAccount:
+          { namespace: physical-runner-system, name: arc-controller }
+        listenerTemplate:
+          spec:
+            securityContext:
+              {
+                runAsNonRoot: true,
+                runAsUser: 1001,
+                seccompProfile: { type: RuntimeDefault },
+              }
+            containers:
+              - name: listener
+                securityContext:
+                  {
+                    allowPrivilegeEscalation: false,
+                    capabilities: { drop: [ALL] },
+                  }
+                resources:
+                  requests: { cpu: 20m, memory: 64Mi, ephemeral-storage: 128Mi }
+                  limits: { memory: 256Mi, ephemeral-storage: 256Mi }
+        template:
+          metadata:
+            labels: { homelab-cloud/runner-job: "true" }
+          spec:
+            activeDeadlineSeconds: 1800
+            automountServiceAccountToken: false
+            securityContext:
+              {
+                runAsNonRoot: true,
+                runAsUser: 1001,
+                fsGroup: 1001,
+                seccompProfile: { type: RuntimeDefault },
+              }
+            containers:
+              - name: runner
+                image: ghcr.io/actions/actions-runner:2.338.1
+                command: [/home/runner/run.sh]
+                env:
+                  [
+                    {
+                      name: ACTIONS_RUNNER_REQUIRE_JOB_CONTAINER,
+                      value: "false",
+                    },
+                  ]
+                securityContext:
+                  {
+                    allowPrivilegeEscalation: false,
+                    capabilities: { drop: [ALL] },
+                  }
+                resources:
+                  requests: { cpu: 250m, memory: 256Mi, ephemeral-storage: 1Gi }
+                  limits:
+                    { cpu: "1500m", memory: 1536Mi, ephemeral-storage: 2Gi }
+  destination:
+    { server: https://kubernetes.default.svc, namespace: physical-runners }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: physical-authentik
+resources:
+  - postgres.yaml
+  - signup-import.yaml
+configMapGenerator:
+  - name: homelab-cloud-signup
+    files:
+      - signup.yaml=blueprints/signup.yaml
+generatorOptions:
+  disableNameSuffixHash: true

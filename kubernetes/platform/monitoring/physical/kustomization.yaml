@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: physical-monitoring
+resources:
+  - access.yaml
+  - platform-metrics.yaml
+configMapGenerator:
+  - name: griffin-platform-dashboard
+    files:
+      - griffin-platform.json
+    options:
+      labels:
+        grafana_dashboard: "1"

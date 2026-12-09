@@ -1,0 +1,86 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: physical-dns
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: household-dns
+spec:
+  selector: {app: household-dns}
+  # Compatibility bridge through the existing kube-proxy path; both addresses belong to nodes.
+  externalIPs: [192.0.2.10, 192.0.2.11]
+  ports:
+    - {name: dns-udp, port: 53, targetPort: dns-udp, protocol: UDP}
+    - {name: dns-tcp, port: 53, targetPort: dns-tcp, protocol: TCP}
+---
+# No host networking, host ports, root user or host mounts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: household-dns
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: household-dns}
+  template:
+    metadata:
+      labels: {app: household-dns}
+    spec:
+      automountServiceAccountToken: false
+      dnsPolicy: Default
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: dns
+          image: registry.k8s.io/coredns/coredns:v1.14.2@sha256:e7e6440cfd1e919280958f5b5a6ab2b184d385bba774c12ad2a9e1e4183f90d9
+          args: [-conf, /etc/coredns/Corefile]
+          ports:
+            - {name: dns-udp, containerPort: 1053, protocol: UDP}
+            - {name: dns-tcp, containerPort: 1053, protocol: TCP}
+            - {name: health, containerPort: 8080}
+            - {name: ready, containerPort: 8181}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL], add: [NET_BIND_SERVICE]}
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 200m, memory: 128Mi}
+          livenessProbe:
+            httpGet: {path: /health, port: health}
+          readinessProbe:
+            httpGet: {path: /ready, port: ready}
+          volumeMounts:
+            - {name: config, mountPath: /etc/coredns, readOnly: true}
+      volumes:
+        - name: config
+          configMap: {name: household-dns}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: household-dns-ingress
+spec:
+  endpointSelector:
+    matchLabels:
+      app: household-dns
+  ingress:
+    - fromCIDR: [192.168.1.0/24]
+      toPorts:
+        - ports:
+            - {protocol: UDP, port: '1053'}
+            - {protocol: TCP, port: '1053'}
+    # Anonymous DNS is exposed on private node addresses only. Cilium can classify
+    # forwarded household clients as world. Only the resolver Pods and DNS ports match.
+    - fromEntities: [world, cluster, host, remote-node]
+      toPorts:
+        - ports:
+            - {protocol: UDP, port: '1053'}
+            - {protocol: TCP, port: '1053'}

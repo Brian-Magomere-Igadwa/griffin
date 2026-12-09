@@ -1,0 +1,17 @@
+# Additional front door. The chart's NodePort 30443 Service is unchanged.
+apiVersion: v1
+kind: Service
+metadata:
+  name: household-https
+  namespace: traefik
+spec:
+  type: ClusterIP
+  externalIPs: [192.0.2.10, 192.0.2.11]
+  selector:
+    app.kubernetes.io/instance: physical-traefik-traefik
+    app.kubernetes.io/name: traefik
+  ports:
+    - name: https
+      port: 443
+      targetPort: websecure
+      protocol: TCP

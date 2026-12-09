@@ -1,0 +1,9 @@
+# Applied after every node/workload has migrated. Retain kube-proxy for this change.
+cluster:
+  network:
+    cni:
+      name: none
+  proxy:
+    disabled: false
+    extraArgs:
+      cluster-cidr: 10.245.0.0/16

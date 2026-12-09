@@ -1,0 +1,222 @@
+.hc-topology-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 14px;
+  padding: 20px 22px;
+}
+.hc-topology-toolbar .hc-search {
+  flex: 1;
+  min-width: 180px;
+}
+.hc-topology-toolbar label {
+  display: grid;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--hc-muted);
+}
+.hc-topology-controls {
+  padding: 0 22px 15px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 11px;
+  color: var(--hc-muted);
+}
+.hc-topology-controls .hc-tabs {
+  margin: 0;
+  flex: 1;
+}
+.hc-topology-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  border-top: 1px solid var(--hc-line);
+}
+.hc-topology-main {
+  min-width: 0;
+}
+.hc-topology-canvas {
+  overflow: auto;
+  max-height: 620px;
+  min-height: 280px;
+  background-color: var(--hc-soft);
+  background-image: radial-gradient(var(--hc-line) 1px, transparent 1px);
+  background-size: 18px 18px;
+  overscroll-behavior: contain;
+}
+.hc-console .hc-topology-canvas > svg {
+  display: block;
+  height: auto;
+  max-width: none !important;
+  width: 100%;
+  min-height: 260px;
+}
+.hc-topology-canvas svg text {
+  fill: var(--hc-muted);
+  font-size: 11px;
+  font-family: inherit;
+}
+.hc-topology-canvas svg .hc-topology-name {
+  fill: var(--hc-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.hc-topology-canvas svg .hc-topology-column {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+.hc-topology-node {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.hc-topology-node rect {
+  fill: var(--hc-paper);
+  stroke: var(--hc-line);
+  stroke-width: 1.3;
+}
+.hc-topology-node:hover rect,
+.hc-topology-node:focus rect,
+.hc-topology-selected rect {
+  stroke: var(--hc-accent);
+  stroke-width: 2;
+}
+.hc-topology-node:focus {
+  outline: none;
+}
+.hc-topology-dim {
+  opacity: 0.4;
+}
+.hc-topology-edge {
+  fill: none;
+  stroke: var(--hc-line);
+  stroke-width: 1.5;
+}
+.hc-topology-edge-active {
+  stroke: var(--hc-accent);
+  opacity: 0.7;
+}
+.hc-topology-edge-configured {
+  stroke-dasharray: 5 5;
+}
+.hc-topology-ready {
+  fill: var(--hc-green);
+}
+.hc-topology-attention {
+  fill: var(--hc-red);
+}
+.hc-topology-observed {
+  fill: var(--hc-muted);
+}
+.hc-topology-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 18px;
+  font-size: 10px;
+  color: var(--hc-muted);
+  padding: 16px 22px;
+  border-top: 1px solid var(--hc-line);
+}
+.hc-topology-legend span:first-child {
+  color: var(--hc-green);
+}
+.hc-topology-legend span:nth-child(2) {
+  color: var(--hc-red);
+}
+.hc-topology-inspector {
+  min-width: 0;
+  padding: 20px;
+  border-left: 1px solid var(--hc-line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.hc-topology-inspector .hc-details {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin: 0;
+  gap: 12px;
+}
+.hc-topology-inspector ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.hc-topology-inspector li small {
+  display: block;
+  color: var(--hc-muted);
+}
+.hc-topology-inspector li button {
+  background: none;
+  border: 0;
+  padding: 3px 0;
+  color: var(--hc-accent);
+  text-align: left;
+  font: inherit;
+  text-decoration: underline;
+}
+.hc-topology-help {
+  padding: 15px 0;
+  color: var(--hc-muted);
+  display: grid;
+  gap: 14px;
+}
+.hc-topology-help svg {
+  width: 28px;
+  height: 28px;
+  color: var(--hc-accent);
+}
+.hc-topology-note {
+  font-size: 11px !important;
+  color: var(--hc-muted);
+  padding: 18px 22px !important;
+  margin: 0 !important;
+  border-top: 1px solid var(--hc-line);
+}
+@media (max-width: 1000px) {
+  .hc-topology-layout {
+    grid-template-columns: 1fr;
+  }
+  .hc-topology-inspector {
+    border-left: 0;
+    border-top: 1px solid var(--hc-line);
+  }
+  .hc-topology-canvas {
+    max-height: 480px;
+  }
+}
+@media (max-width: 700px) {
+  .hc-topology-toolbar,
+  .hc-topology-controls {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .hc-topology-toolbar label {
+    flex: 1;
+    min-width: 130px;
+  }
+  .hc-topology-controls .hc-tabs {
+    flex-basis: 100%;
+  }
+  .hc-topology-canvas {
+    max-height: 420px;
+  }
+  .hc-topology-inspector {
+    padding: 18px;
+  }
+}
+
+.hc-topology-toolbar label.hc-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hc-topology-toolbar .hc-search input {
+  flex: 1;
+  min-width: 0;
+}

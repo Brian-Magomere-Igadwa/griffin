@@ -1,0 +1,9 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: griffin
+  description: A self-service household cloud on Talos and Kubernetes.
+spec:
+  type: website
+  owner: group:default/maintainers
+  lifecycle: production

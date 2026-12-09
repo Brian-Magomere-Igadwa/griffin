@@ -1,0 +1,70 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    homelab-cloud/managed-by-root: "true"
+  name: physical-traefik
+  namespace: argocd
+spec:
+  destination:
+    namespace: traefik
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    chart: traefik
+    helm:
+      releaseName: physical-traefik
+      valuesObject:
+        ingressClass:
+          enabled: true
+          isDefaultClass: false
+          name: traefik
+        ingressRoute:
+          dashboard:
+            enabled: false
+        ports:
+          web:
+            http:
+              redirections:
+                entryPoint:
+                  permanent: true
+                  priority: 1
+                  scheme: https
+                  to: websecure
+            nodePort: 30080
+          websecure:
+            exposedPort: 30443
+            nodePort: 30443
+        providers:
+          kubernetesCRD:
+            allowCrossNamespace: false
+            allowExternalNameServices: false
+            enabled: true
+          kubernetesIngress:
+            allowExternalNameServices: false
+            enabled: true
+            ingressEndpoint:
+              ip: 192.0.2.10
+            publishedService:
+              enabled: false
+        resources:
+          limits:
+            memory: 256Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        service:
+          spec:
+            type: NodePort
+        tlsStore:
+          default:
+            defaultCertificate:
+              secretName: homelab-gateway-tls
+    repoURL: https://traefik.github.io/charts
+    targetRevision: 42.0.0
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true

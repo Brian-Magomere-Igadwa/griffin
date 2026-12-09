@@ -1,0 +1,61 @@
+name: Portal checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'portal/**'
+      - '!portal/yarn.lock'
+      - '.github/workflows/ci.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: griffin-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16-bookworm
+        env:
+          POSTGRES_USER: cloud_test
+          POSTGRES_PASSWORD: test-only-not-a-runtime-secret
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U cloud_test -d postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    defaults:
+      run:
+        working-directory: portal
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+      POSTGRES_HOST: build-only
+      POSTGRES_USER: build-only
+      POSTGRES_PASSWORD: build-only
+      AUTH_SESSION_SECRET: build-only-not-a-runtime-secret
+      AUTH_OIDC_CLIENT_SECRET: build-only-not-a-runtime-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Enable the repository Yarn version
+        run: corepack enable
+      - name: Install and resolve the deployment lockfile
+        run: YARN_ENABLE_IMMUTABLE_INSTALLS=false yarn install
+      - name: Type-check portal and backend
+        run: yarn tsc
+      - name: Test identity boundaries
+        run: yarn workspace backend test --watch=false --runInBand
+      - name: Test cloud console
+        run: yarn workspace app test --watch=false --runInBand src/cloud/
+      - name: Test tenant admission and persistent operations
+        run: node --experimental-strip-types --test tests/*.test.mjs
+        env:
+          CLOUD_TEST_DATABASE_URL: postgresql://cloud_test:test-only-not-a-runtime-secret@127.0.0.1:5432/postgres
+      - name: Build the application bundle
+        run: yarn build:backend

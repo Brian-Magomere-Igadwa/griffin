@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: physical-authentik-postgres
+  namespace: argocd
+  annotations:
+    homelab-cloud/managed-by-root: "true"
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:Brian-Magomere-Igadwa/griffin.git
+    targetRevision: main
+    path: kubernetes/platform/authentik/physical
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: physical-authentik
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

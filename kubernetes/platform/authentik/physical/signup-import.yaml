@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: homelab-cloud-signup-import
+  namespace: physical-authentik
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 180
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: import
+          image: ghcr.io/goauthentik/server:2026.8.1
+          command: [ak, apply_blueprint, mounted/cm-homelab-cloud-signup/signup.yaml]
+          envFrom:
+            - secretRef:
+                name: authentik-config
+          env:
+            - name: AUTHENTIK_WEB__PATH
+              value: /auth/
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 768Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: blueprint
+              mountPath: /blueprints/mounted/cm-homelab-cloud-signup
+              readOnly: true
+      volumes:
+        - name: blueprint
+          configMap:
+            name: homelab-cloud-signup

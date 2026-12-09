@@ -1,0 +1,118 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: portal-provisioner
+  namespace: physical-portal
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: portal-environment-metadata
+rules:
+  - apiGroups: [""]
+    resources: [namespaces]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: portal-environment-metadata
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: portal-environment-metadata
+subjects:
+  - kind: ServiceAccount
+    name: portal-provisioner
+    namespace: physical-portal
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: portal-cluster-registration
+  namespace: argocd
+rules:
+  - apiGroups: [argoproj.io]
+    resources: [applications]
+    verbs: [get, list]
+  # RBAC cannot name-limit create. Named get/patch/delete permissions come from each
+  # curated environment manifest. No blanket access to existing Argo Secrets.
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: portal-cluster-registration
+  namespace: argocd
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: portal-cluster-registration
+subjects:
+  - kind: ServiceAccount
+    name: portal-provisioner
+    namespace: physical-portal
+---
+# Trusted backend reads measurements and scheduling reservations; never proxy/exec.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: portal-capacity-reader
+rules:
+  - apiGroups: [""]
+    resources:
+      [nodes, pods, persistentvolumes, persistentvolumeclaims, services, resourcequotas]
+    verbs: [get, list]
+  - apiGroups: [storage.k8s.io]
+    resources: [storageclasses]
+    verbs: [get, list]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses, networkpolicies]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets, daemonsets]
+    verbs: [get, list]
+  - apiGroups: [metrics.k8s.io]
+    resources: [nodes, pods]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: portal-capacity-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: portal-capacity-reader
+subjects:
+  - kind: ServiceAccount
+    name: portal-provisioner
+    namespace: physical-portal
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: portal-recovery-reader
+  namespace: physical-portal
+rules:
+  - apiGroups: [""]
+    resources: [configmaps]
+    resourceNames: [griffin-recovery-status, griffin-maintenance-status]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: portal-recovery-reader
+  namespace: physical-portal
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: portal-recovery-reader
+subjects:
+  - kind: ServiceAccount
+    name: portal-provisioner
+    namespace: physical-portal

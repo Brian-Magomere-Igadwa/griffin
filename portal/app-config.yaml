@@ -1,0 +1,50 @@
+app:
+  title: griffin.
+  baseUrl: https://192.0.2.10:30443
+  packages:
+    include:
+      - '@backstage/plugin-app-module-user-settings'
+      - '@backstage/plugin-signals'
+  extensions:
+    - page:catalog:
+        config:
+          path: /catalog
+    - page:cloud:
+        config:
+          path: /cloud
+organization:
+  name: griffin.
+backend:
+  baseUrl: https://192.0.2.10:30443
+  listen: ':7007'
+  cors:
+    origin: https://192.0.2.10:30443
+    methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+    credentials: true
+  database:
+    client: pg
+    connection:
+      host: ${POSTGRES_HOST}
+      port: 5432
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+auth:
+  environment: production
+  session:
+    secret: ${AUTH_SESSION_SECRET}
+  providers:
+    oidc:
+      production:
+        metadataUrl: https://192.0.2.10:30443/auth/application/o/toy-cloud-portal/.well-known/openid-configuration
+        clientId: toy-cloud-portal
+        clientSecret: ${AUTH_OIDC_CLIENT_SECRET}
+        prompt: auto
+catalog:
+  readonly: true
+  rules:
+    - allow: [Component, System, API, Resource, Location, User, Group]
+  locations: []
+permission:
+  enabled: true
+cloud:
+  enabled: false

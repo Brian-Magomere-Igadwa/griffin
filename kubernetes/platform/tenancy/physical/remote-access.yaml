@@ -1,0 +1,36 @@
+# No routes, devices, credentials or public endpoints are enabled by this base.
+# Each endpoint needs a reviewed enrollment and its own named scale-only Role.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: physical-access
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: access-pilot
+  namespace: physical-access
+spec:
+  hard:
+    pods: '3'
+    persistentvolumeclaims: '3'
+    requests.storage: 300Mi
+    requests.cpu: 150m
+    requests.memory: 384Mi
+    limits.cpu: '1'
+    limits.memory: 768Mi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: physical-access
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress: []

@@ -1,0 +1,64 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    homelab-cloud/managed-by-root: "true"
+  name: physical-authentik
+  namespace: argocd
+spec:
+  destination:
+    namespace: physical-authentik
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    chart: authentik
+    helm:
+      releaseName: physical-authentik
+      valuesObject:
+        authentik:
+          existingSecret:
+            secretName: authentik-config
+          web:
+            path: /auth/
+        blueprints:
+          configMaps:
+          - homelab-cloud-signup
+          secrets:
+          - toy-cloud-portal-blueprint
+        global:
+          env:
+          - name: AUTHENTIK_WEB__PATH
+            value: /auth/
+        postgresql:
+          enabled: false
+        server:
+          ingress:
+            enabled: false
+          replicas: 1
+          resources:
+            limits:
+              memory: 1536Mi
+            requests:
+              cpu: 100m
+              memory: 512Mi
+          service:
+            type: ClusterIP
+        worker:
+          envFrom:
+          - secretRef:
+              name: authentik-bootstrap
+          replicas: 1
+          resources:
+            limits:
+              memory: 1536Mi
+            requests:
+              cpu: 100m
+              memory: 512Mi
+    repoURL: https://charts.goauthentik.io
+    targetRevision: 2026.8.1
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true

@@ -1,0 +1,32 @@
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: homelab-local-ca
+spec:
+  ca:
+    secretName: homelab-root-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: homelab-gateway
+  namespace: traefik
+spec:
+  secretName: homelab-gateway-tls
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: RSA
+    size: 2048
+    rotationPolicy: Always
+  issuerRef:
+    name: homelab-local-ca
+    kind: ClusterIssuer
+  dnsNames:
+    - homelab.infra
+    - '*.homelab.infra'
+    - '*.apps.homelab.infra'
+  ipAddresses:
+    - 192.0.2.10
+    - 192.0.2.11
+  usages: [digital signature, key encipherment, server auth]

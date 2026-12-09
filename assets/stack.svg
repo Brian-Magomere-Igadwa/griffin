@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="244" viewBox="0 0 1120 244" role="img" aria-labelledby="title desc">
+<title id="title">Griffin technology stack</title><desc id="desc">Talos and Kubernetes; Argo CD and vCluster; Authentik and Cilium; Harbor and GitHub Actions; PostgreSQL and SeaweedFS; Prometheus, Loki and Grafana.</desc>
+<defs><style>.label{font:600 18px system-ui,sans-serif;fill:#f4ebe2}.sub{font:12px system-ui,sans-serif;fill:#baaa9a}.i{fill:none;stroke:#d5b396;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style>
+<symbol id="server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01M12 6.5h5M12 17.5h5"/></symbol>
+<symbol id="git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M6 7v10M18 7c0 7-12 3-12 10"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 9 4v6c0 6-9 10-9 10S3 18 3 12V6zM8 12l3 3 5-6"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="m12 2 10 5v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10M7 4.5l10 5"/></symbol>
+<symbol id="db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l4-6 4 3 7-8"/></symbol></defs>
+<rect width="1120" height="244" rx="18" fill="#211c18"/>
+<path d="M373 24v196M747 24v196M24 122h1072" stroke="#42362c"/>
+<g transform="translate(28 27)"><use href="#server" class="i" width="30" height="30"/><text class="label" x="48" y="16">Talos · Kubernetes</text><text class="sub" x="48" y="40">Physical foundation</text></g>
+<g transform="translate(400 27)"><use href="#git" class="i" width="30" height="30"/><text class="label" x="48" y="16">Argo CD · vCluster</text><text class="sub" x="48" y="40">Desired state &amp; tenant environments</text></g>
+<g transform="translate(774 27)"><use href="#shield" class="i" width="30" height="30"/><text class="label" x="48" y="16">Authentik · Cilium</text><text class="sub" x="48" y="40">Identity &amp; network policy</text></g>
+<g transform="translate(28 151)"><use href="#box" class="i" width="30" height="30"/><text class="label" x="48" y="16">Harbor · Actions</text><text class="sub" x="48" y="40">Private builds &amp; delivery</text></g>
+<g transform="translate(400 151)"><use href="#db" class="i" width="30" height="30"/><text class="label" x="48" y="16">PostgreSQL · SeaweedFS</text><text class="sub" x="48" y="40">Platform state &amp; S3 artifacts</text></g>
+<g transform="translate(774 151)"><use href="#chart" class="i" width="30" height="30"/><text class="label" x="48" y="16">Prometheus · Loki · Grafana</text><text class="sub" x="48" y="40">Metrics, logs &amp; dashboards</text></g>
+</svg>

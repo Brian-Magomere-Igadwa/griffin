@@ -1,0 +1,67 @@
+# The browser connection terminates TLS at the existing trusted household gateway.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cmd-params-cm
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: argocd-cmd-params-cm
+    app.kubernetes.io/part-of: argocd
+data:
+  server.rootpath: /argocd
+  server.basehref: /argocd
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: argocd-lan
+  namespace: argocd
+spec:
+  entryPoints: [websecure]
+  routes:
+    - kind: Rule
+      match: PathPrefix(`/argocd`)
+      services:
+        - name: argocd-server
+          port: 443
+          scheme: https
+          serversTransport: argocd-server-tls
+  tls: {}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: argocd-server-gateway
+  namespace: argocd
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: argocd-server
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+        - podSelector: {}
+      ports:
+        - {protocol: TCP, port: 8080}
+---
+# Public certificate only. No private key is copied or committed.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: argocd-server-public-ca
+  namespace: argocd
+type: Opaque
+data:
+  ca.crt: REPLACE_WITH_YOUR_CERTIFICATE_BASE64
+---
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: argocd-server-tls
+  namespace: argocd
+spec:
+  serverName: argocd-server.argocd.svc
+  rootCAsSecrets: [argocd-server-public-ca]

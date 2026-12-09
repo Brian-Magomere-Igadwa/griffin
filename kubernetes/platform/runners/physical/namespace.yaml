@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: physical-runners
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: runner-capacity
+  namespace: physical-runners
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: "2"
+    requests.memory: 2Gi
+    limits.memory: 4Gi
+    requests.ephemeral-storage: 4Gi
+    limits.ephemeral-storage: 8Gi
+---
+# Only job Pods receive this label. Controller/listener are trusted platform components.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: isolated-runner-jobs
+  namespace: physical-runners
+spec:
+  podSelector:
+    matchLabels: { homelab-cloud/runner-job: "true" }
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              [
+                10.0.0.0/8,
+                172.16.0.0/12,
+                192.168.0.0/16,
+                169.254.0.0/16,
+                127.0.0.0/8,
+                100.64.0.0/10,
+              ]
+      ports: [{ protocol: TCP, port: 443 }]
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports: [{ protocol: UDP, port: 53 }, { protocol: TCP, port: 53 }]

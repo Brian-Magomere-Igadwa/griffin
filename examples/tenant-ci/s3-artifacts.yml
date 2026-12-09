@@ -1,0 +1,34 @@
+name: Publish build outputs to Griffin S3
+on:
+  workflow_dispatch:
+    inputs:
+      runner_label:
+        description: Exact enabled workspace runner label
+        required: true
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ${{ inputs.runner_label }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build an example report
+        run: printf 'Griffin build output from %s\n' "$GITHUB_SHA" > build-report.txt
+      - name: Publish using short-lived workflow identity
+        uses: actions/github-script@v7
+        env:
+          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/.griffin/root-ca.crt
+        with:
+          script: |
+            const fs = require('node:fs/promises');
+            const token = await core.getIDToken('urn:griffin:ci-artifacts');
+            const response = await fetch('https://runner-registry.physical-registry.svc:8443/ci/artifacts?filename=build-report.txt', {
+              method: 'POST',
+              headers: {'Content-Type': 'application/octet-stream', 'X-Griffin-Workflow-Token': token},
+              body: await fs.readFile('build-report.txt'),
+            });
+            if (response.status !== 201) throw new Error(`Griffin publishing denied or unavailable (HTTP ${response.status})`);
+            const result = await response.json();
+            core.info(`Stored ${result.bytes} bytes in ${result.bucket}/${result.key}. Open Artifacts in Griffin.`);
