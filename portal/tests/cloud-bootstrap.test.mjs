@@ -1,20 +1,30 @@
 import './source-hooks.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { X509Certificate } from 'node:crypto';
 const { bootstrapPage } = await import(
   '../packages/backend/src/cloud/bootstrap.ts'
 );
-const cert = readFileSync(
-  new URL(
-    '../../environments/homelab/pki/toy-cloud-root-ca.crt',
-    import.meta.url,
-  ),
-  'utf8',
-);
+// A disposable test identity; never reuse a real deployment's certificate.
+const directory = mkdtempSync(join(tmpdir(), 'griffin-bootstrap-test-'));
+let cert;
+try {
+  execFileSync('openssl', [
+    'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
+    '-subj', '/CN=griffin-test-only', '-keyout', join(directory, 'key.pem'),
+    '-out', join(directory, 'certificate.pem'),
+  ], { stdio: 'ignore' });
+  cert = readFileSync(join(directory, 'certificate.pem'), 'utf8');
+} finally {
+  rmSync(directory, { recursive: true, force: true });
+}
 test('bootstrap distributes only a public CA and directs credentials to canonical HTTPS', () => {
   const page = bootstrapPage('https://192.0.2.10:30443', cert);
-  assert(page.includes('0B:78:CB:71:F5:C4:E2:37'));
+  assert(page.includes(new X509Certificate(cert).fingerprint256));
   assert(
     page.includes(
       'https://192.0.2.10:30443/auth/if/flow/homelab-cloud-enrollment/',

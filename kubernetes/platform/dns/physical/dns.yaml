@@ -72,7 +72,7 @@ spec:
     matchLabels:
       app: household-dns
   ingress:
-    - fromCIDR: [192.168.1.0/24]
+    - fromCIDR: [192.0.2.0/24]
       toPorts:
         - ports:
             - {protocol: UDP, port: '1053'}

@@ -276,7 +276,7 @@
     },
     {
       "path": "kubernetes/platform/compute/physical/workspace.yaml",
-      "sha256": "beb58fa5c362fe6bcf1df2d047a9c48273723e9b44aad6695c5da379012e1d60"
+      "sha256": "97c8b45b7e324bda48f8d32a769773e19a77d0b19e36524ef4664ab86456ac00"
     },
     {
       "path": "kubernetes/platform/dns/physical/Corefile",
@@ -284,7 +284,7 @@
     },
     {
       "path": "kubernetes/platform/dns/physical/dns.yaml",
-      "sha256": "6c417515528b8c6c280dd948fe60eae0ae54d9cc40074ed093771fedbe56764b"
+      "sha256": "5747671c8282f3b24f295e732845a4022984aa67a6a77f1cfa15ae3aad354a84"
     },
     {
       "path": "kubernetes/platform/dns/physical/kustomization.yaml",
@@ -540,11 +540,15 @@
     },
     {
       "path": "licenses/THIRD-PARTY.txt",
-      "sha256": "202a1d16fe203ae79b276ebf83c08a5c02b7a433003ef908ba34835a4db87169"
+      "sha256": "574b209c6b3b416fc56e2616a33f66cecfbb0c97979e82729fb56ded3c1e56bb"
     },
     {
       "path": "licenses/containerized-data-importer.txt",
       "sha256": "5febf914b9f9eed690207764788b0660d5a6ceefdf6f9fb2d8e47bdac3ffefa3"
+    },
+    {
+      "path": "licenses/harbor-helm.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
     },
     {
       "path": "licenses/kubevirt.txt",
@@ -1192,7 +1196,7 @@
     },
     {
       "path": "portal/tests/cloud-bootstrap.test.mjs",
-      "sha256": "a55b6999cb26bedc66c36789d08a5f984fadf154fb8a3e9680961fa77caff3a5"
+      "sha256": "9d5cebc747184976c7765883c1cf3c8b9965a5e0763e408296ad7c9edb7d9698"
     },
     {
       "path": "portal/tests/cloud-budgets.test.mjs",
@@ -1344,7 +1348,7 @@
     },
     {
       "path": "talos/physical/kubelet-node-ip.yaml",
-      "sha256": "9354d1de25f055dd6927eaf4364d5596ea0b8e3880379810682e7defa8dc061d"
+      "sha256": "c95d5e1bfdd1caefa23427b76dd1d12e286a95085f9e8fdd655b0fcd9254ebdc"
     },
     {
       "path": "talos/physical/kubelet-serving-tls.yaml",

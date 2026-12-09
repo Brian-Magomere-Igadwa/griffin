@@ -14,6 +14,11 @@ Vendored manifest sources:
   https://github.com/kubernetes-sigs/metrics-server/tree/v0.9.0
   Apache-2.0; license text: metrics-server.txt
 
+- Harbor Helm rendered reference resources
+  kubernetes/platform/registry/physical/harbor.yaml
+  https://github.com/goharbor/harbor-helm
+  Apache-2.0; license text: harbor-helm.txt
+
 The portal is built on Backstage and dependencies declared in its package manifests
 and lockfile. Package and container dependencies retain their own licenses/notices.
 The repository contains source and reference manifests, not a redistribution of
